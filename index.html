@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="el">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ισοκράτης</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#201419;color:#faecdb;font:1rem system-ui}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font:clamp(2.5rem,8vw,4rem) Georgia;margin:0;color:#f5ca88}p{line-height:1.5}.panel{background:#332129;border:1px solid #694951;border-radius:1.25rem;padding:1rem;margin-block:1rem}#notes{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}button,select,input{font:inherit}button,select,input[type=number]{color:inherit;background:#492e38;border:1px solid #a17b70;border-radius:.6rem;padding:.65rem}button{cursor:pointer;min-height:3rem}button[aria-pressed=true],#stop{background:#f5ca88;color:#201419;font-weight:700}#stop{width:100%}label{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-block:.8rem}input[type=range]{width:45%;accent-color:#f5ca88}input[type=number]{width:7rem}#status{min-height:1.5em}small{color:#e2c7b8}
+</style>
+<main>
+<h1>Ισοκράτης</h1>
+<p>Πάτησε έναν φθόγγο για να κρατήσεις το ίσο.</p>
+<section class="panel" aria-label="Φθόγγοι">
+<div id="notes"></div>
+<p id="status" role="status">Σε παύση</p>
+<button id="stop" type="button">Παύση</button>
+</section>
+<section class="panel" aria-label="Ρυθμίσεις ήχου">
+<label>Βάση ΠΑ (Hz)<input id="base" type="number" min="80" max="440" value="220"></label>
+<label>Ένταση<input id="volume" type="range" min="0" max="100" value="35"></label>
+<label>Μετάβαση (ms) <output id="duration">60</output><input id="glide" type="range" min="0" max="400" value="60"></label>
+<label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="choir">Χορωδιακό</option><option value="pure">Καθαρό</option></select></label>
+<small>Δοκιμαστικό διατονικό προφίλ 72 μορίων. Ο ήχος παράγεται συνθετικά.</small>
+</section>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const names = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ','ΝΗ΄'];
+const moria = [-12,0,10,18,30,42,52,60];
+const harmonics = {soft:[0,0.76,0.2,0.1],choir:[0,0.7,0.28,0.22,0.11,0.07],pure:[0,1]};
+let ctx, gain, oscillator, selected = -1, generation = 0;
+const buttons = names.map((name, index) => {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.setAttribute('aria-pressed','false');
+  button.onclick = () => play(index);
+  get('notes').append(button);
+  return button;
+});
+function frequency(index) {
+  const base = get('base').valueAsNumber;
+  return (Number.isFinite(base) ? Math.min(440,Math.max(80,base)) : 220) * 2 ** (moria[index]/72);
+}
+function refresh() {
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
+  get('status').textContent = selected < 0 ? 'Σε παύση' : names[selected] + ' · ' + frequency(selected).toLocaleString('el-GR',{maximumFractionDigits:1}) + ' Hz';
+}
+function timbre() {
+  const amplitudes = new Float32Array(harmonics[get('tone').value]);
+  oscillator.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(amplitudes.length),amplitudes));
+}
+async function play(index) {
+  const request = ++generation;
+  try {
+    ctx ??= new AudioContext();
+    await ctx.resume();
+    if (request !== generation) return;
+    const now = ctx.currentTime;
+    if (!oscillator) {
+      gain = ctx.createGain();
+      gain.gain.value = 0;
+      gain.connect(ctx.destination);
+      oscillator = ctx.createOscillator();
+      timbre();
+      oscillator.frequency.value = frequency(index);
+      oscillator.connect(gain);
+      oscillator.start();
+    }
+    selected = index;
+    oscillator.frequency.setTargetAtTime(frequency(index),now,Math.max(.002,Number(get('glide').value)/3000));
+    gain.gain.setTargetAtTime(Number(get('volume').value)/250,now,.012);
+    refresh();
+  } catch {
+    get('status').textContent = 'Δεν ήταν δυνατή η έναρξη του ήχου.';
+  }
+}
+function stop() {
+  generation++;
+  selected = -1;
+  if (gain) gain.gain.setTargetAtTime(0,ctx.currentTime,.012);
+  refresh();
+}
+get('stop').onclick = stop;
+get('volume').oninput = () => {
+  if (selected >= 0 && gain) gain.gain.setTargetAtTime(Number(get('volume').value)/250,ctx.currentTime,.012);
+};
+get('base').onchange = () => { if (selected >= 0) play(selected); };
+get('glide').oninput = () => { get('duration').value = get('glide').value; };
+get('tone').onchange = () => { if (oscillator) timbre(); };
+window.addEventListener('pagehide',stop);
+</script>
+</html>
