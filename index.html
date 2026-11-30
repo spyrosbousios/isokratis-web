@@ -15,11 +15,14 @@
 <button id="stop" type="button">Παύση</button>
 </section>
 <section class="panel" aria-label="Ρυθμίσεις ήχου">
-<label>Βάση ΠΑ (Hz)<input id="base" type="number" min="80" max="440" value="220"></label>
-<label>Διόρθωση βάσης (μόρια)<input id="offset" type="number" min="-72" max="72" step="0.1" value="0" inputmode="decimal"></label>
-<p>Ρυθμισμένος ΠΑ: <output id="adjusted-base">220 Hz</output></p>
+<label for="offset">Διόρθωση βάσης <output id="offset-value" for="offset">0 μόρια</output></label>
+<div style="display:flex;align-items:center;gap:.75rem">
+<button id="lower" type="button" aria-label="Μείωση κατά 1 μόριο">−</button>
+<input id="offset" type="range" min="-72" max="72" step="1" value="0" style="flex:1;min-width:0">
+<button id="raise" type="button" aria-label="Αύξηση κατά 1 μόριο">+</button>
+</div>
+<p>Χαμηλό ΝΗ: <output id="adjusted-base">130,81 Hz</output></p>
 <label>Ένταση<input id="volume" type="range" min="0" max="100" value="35"></label>
-<label>Μετάβαση (ms) <output id="duration">60</output><input id="glide" type="range" min="0" max="400" value="60"></label>
 <label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="choir">Χορωδιακό</option><option value="pure">Καθαρό</option></select></label>
 <small>Δοκιμαστικό διατονικό προφίλ 72 μορίων. Ο ήχος παράγεται συνθετικά.</small>
 </section>
@@ -27,7 +30,9 @@
 <script>
 const get = id => document.getElementById(id);
 const names = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ','ΝΗ΄'];
-const moria = [-12,0,10,18,30,42,52,60];
+const moria = [0,12,22,30,42,54,64,72];
+const lowNiHz = 130.81;
+const glideTimeConstant = 0.02; // About 60 ms for 95% of the pitch change.
 const harmonics = {soft:[0,0.76,0.2,0.1],choir:[0,0.7,0.28,0.22,0.11,0.07],pure:[0,1]};
 let ctx, gain, oscillator, selected = -1, generation = 0;
 const buttons = names.map((name, index) => {
@@ -39,13 +44,17 @@ const buttons = names.map((name, index) => {
   return button;
 });
 function frequency(index) {
-  const base = get('base').valueAsNumber;
   const offset = get('offset').valueAsNumber;
-  const adjustment = Number.isFinite(offset) ? Math.min(72,Math.max(-72,offset)) : 0;
-  return (Number.isFinite(base) ? Math.min(440,Math.max(80,base)) : 220) * 2 ** ((moria[index]+adjustment)/72);
+  return lowNiHz * 2 ** ((moria[index]+offset)/72);
 }
 function refresh() {
-  get('adjusted-base').value = frequency(1).toLocaleString('el-GR',{maximumFractionDigits:2}) + ' Hz';
+  const offset = get('offset');
+  const amount = offset.valueAsNumber;
+  get('offset-value').value = (amount > 0 ? '+' : '') + amount + (Math.abs(amount) === 1 ? ' μόριο' : ' μόρια');
+  offset.setAttribute('aria-valuetext',get('offset-value').value);
+  get('lower').disabled = amount <= Number(offset.min);
+  get('raise').disabled = amount >= Number(offset.max);
+  get('adjusted-base').value = frequency(0).toLocaleString('el-GR',{maximumFractionDigits:2}) + ' Hz';
   buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
   get('status').textContent = selected < 0 ? 'Σε παύση' : names[selected] + ' · ' + frequency(selected).toLocaleString('el-GR',{maximumFractionDigits:1}) + ' Hz';
 }
@@ -71,7 +80,7 @@ async function play(index) {
       oscillator.start();
     }
     selected = index;
-    oscillator.frequency.setTargetAtTime(frequency(index),now,Math.max(.002,Number(get('glide').value)/3000));
+    oscillator.frequency.setTargetAtTime(frequency(index),now,glideTimeConstant);
     gain.gain.setTargetAtTime(Number(get('volume').value)/250,now,.012);
     refresh();
   } catch {
@@ -88,16 +97,17 @@ get('stop').onclick = stop;
 get('volume').oninput = () => {
   if (selected >= 0 && gain) gain.gain.setTargetAtTime(Number(get('volume').value)/250,ctx.currentTime,.012);
 };
-for (const id of ['base','offset']) {
-  get(id).oninput = () => {
-    if (selected >= 0 && oscillator) {
-      oscillator.frequency.setTargetAtTime(frequency(selected),ctx.currentTime,Math.max(.002,Number(get('glide').value)/3000));
-    }
-    refresh();
-  };
+function adjustBase() {
+  if (selected >= 0 && oscillator) {
+    oscillator.frequency.setTargetAtTime(frequency(selected),ctx.currentTime,glideTimeConstant);
+  }
+  refresh();
 }
-get('glide').oninput = () => { get('duration').value = get('glide').value; };
+get('offset').oninput = adjustBase;
+get('lower').onclick = () => { get('offset').stepDown(); adjustBase(); };
+get('raise').onclick = () => { get('offset').stepUp(); adjustBase(); };
 get('tone').onchange = () => { if (oscillator) timbre(); };
 window.addEventListener('pagehide',stop);
+refresh();
 </script>
 </html>
