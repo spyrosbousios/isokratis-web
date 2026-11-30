@@ -4,17 +4,47 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ισοκράτης</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#201419;color:#faecdb;font:1rem system-ui}main{max-width:42rem;margin:auto;padding:clamp(1rem,5vw,3rem)}h1{font:clamp(2.5rem,8vw,4rem) Georgia;margin:0;color:#f5ca88}p{line-height:1.5}.panel{background:#332129;border:1px solid #694951;border-radius:1.25rem;padding:1rem;margin-block:1rem}#notes{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}button,select,input{font:inherit}button,select,input[type=number]{color:inherit;background:#492e38;border:1px solid #a17b70;border-radius:.6rem;padding:.65rem}button{cursor:pointer;min-height:3rem}button[aria-pressed=true],#stop{background:#f5ca88;color:#201419;font-weight:700}#stop{width:100%}label{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-block:.8rem}input[type=range]{width:45%;accent-color:#f5ca88}input[type=number]{width:7rem}#status{min-height:1.5em}small{color:#e2c7b8}
+:root{color-scheme:light;--ink:#32241c;--red:#741f32;--gold:#a38146;--rule:#d7c5a3;--paper:#fbf5e7}
+*{box-sizing:border-box}
+body{margin:0;background:#eee2ca;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:43rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}
+header{text-align:center;padding:1.2rem 0 1rem;border-block:3px double var(--gold)}
+h1,h2,#notes button{font-family:Georgia,"Times New Roman",serif;color:var(--red)}
+h1{font-size:clamp(2.6rem,9vw,4.3rem);font-weight:500;line-height:1.1;margin:.15rem 0 .45rem}
+h2{font-size:1.3rem;margin:0 0 .85rem}
+header p{margin:0}
+.ornament{display:flex;align-items:center;justify-content:center;gap:.7rem;color:var(--gold)}
+.ornament::before,.ornament::after{content:"";width:2.8rem;border-top:1px solid currentColor}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:.35rem;padding:clamp(.8rem,4vw,1.4rem);margin-block:1rem;box-shadow:0 .2rem .6rem #54371513}
+#notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+button,select,input{font:inherit}
+button,select{color:var(--ink);background:#fffaf0;border:1px solid var(--gold);border-radius:.3rem;padding:.5rem .65rem}
+button{cursor:pointer;min-height:2.85rem}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #946a26;outline-offset:3px}
+#notes button{font-size:clamp(1rem,4.8vw,1.45rem);font-weight:700;min-height:3.3rem;padding:.45rem .1rem}
+#notes button[aria-pressed=true],#stop{background:var(--red);border-color:var(--red);color:#fff8e8}
+#stop{width:100%;font-weight:650}
+label{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-block:.8rem}
+input[type=range]{width:45%;accent-color:var(--red)}
+#status{min-height:1.5em;margin:.75rem 0;color:var(--red);font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+output{font-variant-numeric:tabular-nums}
+small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d4738}
 </style>
 <main>
+<header>
+<div class="ornament" aria-hidden="true">✦</div>
 <h1>Ισοκράτης</h1>
 <p>Πάτησε έναν φθόγγο για να κρατήσεις το ίσο.</p>
+</header>
 <section class="panel" aria-label="Φθόγγοι">
+<h2>Φθόγγοι</h2>
 <div id="notes"></div>
 <p id="status" role="status">Σε παύση</p>
 <button id="stop" type="button">Παύση</button>
 </section>
 <section class="panel" aria-label="Ρυθμίσεις ήχου">
+<h2>Κούρδισμα και ήχος</h2>
 <label for="offset">Διόρθωση βάσης <output id="offset-value" for="offset">0 μόρια</output></label>
 <div style="display:flex;align-items:center;gap:.75rem">
 <button id="lower" type="button" aria-label="Μείωση κατά 1 μόριο">−</button>
