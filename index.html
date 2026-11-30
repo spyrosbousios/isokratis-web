@@ -16,6 +16,8 @@
 </section>
 <section class="panel" aria-label="Ρυθμίσεις ήχου">
 <label>Βάση ΠΑ (Hz)<input id="base" type="number" min="80" max="440" value="220"></label>
+<label>Διόρθωση βάσης (μόρια)<input id="offset" type="number" min="-72" max="72" step="0.1" value="0" inputmode="decimal"></label>
+<p>Ρυθμισμένος ΠΑ: <output id="adjusted-base">220 Hz</output></p>
 <label>Ένταση<input id="volume" type="range" min="0" max="100" value="35"></label>
 <label>Μετάβαση (ms) <output id="duration">60</output><input id="glide" type="range" min="0" max="400" value="60"></label>
 <label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="choir">Χορωδιακό</option><option value="pure">Καθαρό</option></select></label>
@@ -38,9 +40,12 @@ const buttons = names.map((name, index) => {
 });
 function frequency(index) {
   const base = get('base').valueAsNumber;
-  return (Number.isFinite(base) ? Math.min(440,Math.max(80,base)) : 220) * 2 ** (moria[index]/72);
+  const offset = get('offset').valueAsNumber;
+  const adjustment = Number.isFinite(offset) ? Math.min(72,Math.max(-72,offset)) : 0;
+  return (Number.isFinite(base) ? Math.min(440,Math.max(80,base)) : 220) * 2 ** ((moria[index]+adjustment)/72);
 }
 function refresh() {
+  get('adjusted-base').value = frequency(1).toLocaleString('el-GR',{maximumFractionDigits:2}) + ' Hz';
   buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
   get('status').textContent = selected < 0 ? 'Σε παύση' : names[selected] + ' · ' + frequency(selected).toLocaleString('el-GR',{maximumFractionDigits:1}) + ' Hz';
 }
@@ -83,7 +88,14 @@ get('stop').onclick = stop;
 get('volume').oninput = () => {
   if (selected >= 0 && gain) gain.gain.setTargetAtTime(Number(get('volume').value)/250,ctx.currentTime,.012);
 };
-get('base').onchange = () => { if (selected >= 0) play(selected); };
+for (const id of ['base','offset']) {
+  get(id).oninput = () => {
+    if (selected >= 0 && oscillator) {
+      oscillator.frequency.setTargetAtTime(frequency(selected),ctx.currentTime,Math.max(.002,Number(get('glide').value)/3000));
+    }
+    refresh();
+  };
+}
 get('glide').oninput = () => { get('duration').value = get('glide').value; };
 get('tone').onchange = () => { if (oscillator) timbre(); };
 window.addEventListener('pagehide',stop);
