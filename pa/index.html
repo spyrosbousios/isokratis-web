@@ -24,7 +24,10 @@ main { max-width: 46rem; min-height: 100svh; margin: auto; display: flex; flex-d
   color: #000; font: 600 clamp(1.3rem, 8vw, 3.8rem) system-ui, sans-serif; cursor: pointer;
 }
 .key.accidental { color: #092bdd; }
-.key:active, .key[aria-pressed="true"] { background-image: url("metal_button_pressed2.png"); }
+.key:active, .key[aria-pressed="true"] {
+  background-image: url("metal_button_pressed2.png");
+  box-shadow: 0 0 0 3px #6699ff;
+}
 .key:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .volume { display: flex; align-items: center; gap: 1rem; width: 76%; margin: auto; padding-block: 1rem; }
 .volume input { flex: 1; min-width: 0; accent-color: #3b72ff; }
