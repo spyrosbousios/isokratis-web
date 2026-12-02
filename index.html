@@ -39,6 +39,8 @@ small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d
 </header>
 <section class="panel" aria-label="Φθόγγοι">
 <h2>Φθόγγοι</h2>
+<label>Ήχος <select id="mode"></select></label>
+<p id="profile"></p>
 <div id="notes"></div>
 <p id="status" role="status">Σε παύση</p>
 <button id="stop" type="button">Παύση</button>
@@ -53,17 +55,45 @@ small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d
 </div>
 <p>Χαμηλό ΝΗ: <output id="adjusted-base">130,81 Hz</output></p>
 <label>Ένταση<input id="volume" type="range" min="0" max="100" value="35"></label>
-<label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="choir">Χορωδιακό</option><option value="pure">Καθαρό</option></select></label>
-<small>Δοκιμαστικό διατονικό προφίλ 72 μορίων. Ο ήχος παράγεται συνθετικά.</small>
+<label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="voice">Φωνητικό</option><option value="choir">Χορωδιακό</option><option value="organ">Όργανο</option><option value="reed">Γλωσσίδι</option><option value="pure">Καθαρό</option></select></label>
+<small>Ενδεικτικά προφίλ 72 μορίων για σταθερό ίσο. Οι παραλλαγές και οι έλξεις εξαρτώνται από το μέλος. Συνθετικά ηχοχρώματα.</small>
 </section>
 </main>
 <script>
 const get = id => document.getElementById(id);
 const names = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ','ΝΗ΄'];
-const moria = [0,12,22,30,42,54,64,72];
+// Each profile lists successive steps from lower to upper ΝΗ.
+const scales = {
+  'Διατονικό': [12,10,8,12,12,10,8],
+  'Μαλακό χρωματικό': [8,14,8,12,8,14,8],
+  'Σκληρό χρωματικό': [4,6,20,4,12,6,20],
+  'Εναρμόνιο': [12,12,6,12,12,6,12],
+};
+const modes = [
+  ['Α΄', 'Διατονικό'], ['Β΄', 'Μαλακό χρωματικό'],
+  ['Γ΄', 'Εναρμόνιο'], ['Δ΄', 'Διατονικό'],
+  ['Πλ. Α΄', 'Διατονικό'], ['Πλ. Β΄', 'Σκληρό χρωματικό'],
+  ['Βαρύς', 'Εναρμόνιο'], ['Πλ. Δ΄', 'Διατονικό'],
+];
+for (const [index, [name]] of modes.entries()) {
+  const option = document.createElement('option');
+  option.value = String(index);
+  option.textContent = name;
+  get('mode').append(option);
+}
+function scaleName() {
+  return modes[Number(get('mode').value)][1];
+}
 const lowNiHz = 130.81;
 const glideTimeConstant = 0.02; // About 60 ms for 95% of the pitch change.
-const harmonics = {soft:[0,0.76,0.2,0.1],choir:[0,0.7,0.28,0.22,0.11,0.07],pure:[0,1]};
+const harmonics = {
+  soft:[0,0.76,0.2,0.1],
+  voice:[0,0.82,0.33,0.25,0.16,0.05,0.035,0.04],
+  choir:[0,0.7,0.28,0.22,0.11,0.07],
+  organ:[0,1,0.5,0.06,0.25,0.025,0.12],
+  reed:[0,0.85,0.09,0.34,0.06,0.18,0.03,0.09],
+  pure:[0,1],
+};
 let ctx, gain, oscillator, selected = -1, generation = 0;
 const buttons = names.map((name, index) => {
   const button = document.createElement('button');
@@ -75,11 +105,14 @@ const buttons = names.map((name, index) => {
 });
 function frequency(index) {
   const offset = get('offset').valueAsNumber;
-  return lowNiHz * 2 ** ((moria[index]+offset)/72);
+  const moria = scales[scaleName()].slice(0,index).reduce((sum, step) => sum + step,0);
+  return lowNiHz * 2 ** ((moria+offset)/72);
 }
 function refresh() {
   const offset = get('offset');
   const amount = offset.valueAsNumber;
+  const scale = scaleName();
+  get('profile').textContent = scale + ' · ΝΗ–ΝΗ΄: ' + scales[scale].join('–') + ' μόρια';
   get('offset-value').value = (amount > 0 ? '+' : '') + amount + (Math.abs(amount) === 1 ? ' μόριο' : ' μόρια');
   offset.setAttribute('aria-valuetext',get('offset-value').value);
   get('lower').disabled = amount <= Number(offset.min);
@@ -134,6 +167,7 @@ function adjustBase() {
   refresh();
 }
 get('offset').oninput = adjustBase;
+get('mode').onchange = adjustBase;
 get('lower').onclick = () => { get('offset').stepDown(); adjustBase(); };
 get('raise').onclick = () => { get('offset').stepUp(); adjustBase(); };
 get('tone').onchange = () => { if (oscillator) timbre(); };
