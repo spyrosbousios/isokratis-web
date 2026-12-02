@@ -42,6 +42,7 @@ small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d
 <label>Ήχος <select id="mode"></select></label>
 <p id="profile"></p>
 <div id="notes"></div>
+<details><summary>Επιπλέον φθόγγοι</summary><div id="extra-notes" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin-top:.5rem"></div></details>
 <p id="status" role="status">Σε παύση</p>
 <button id="stop" type="button">Παύση</button>
 </section>
@@ -57,11 +58,19 @@ small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d
 <label>Ένταση<input id="volume" type="range" min="0" max="100" value="35"></label>
 <label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="voice">Φωνητικό</option><option value="choir">Χορωδιακό</option><option value="organ">Όργανο</option><option value="reed">Γλωσσίδι</option><option value="pure">Καθαρό</option></select></label>
 <small>Ενδεικτικά προφίλ 72 μορίων για σταθερό ίσο. Οι παραλλαγές και οι έλξεις εξαρτώνται από το μέλος. Συνθετικά ηχοχρώματα.</small>
+<label>Τοπικό δείγμα WAV <input id="sample" type="file" accept=".wav,audio/wav"></label>
+<label>Συχνότητα δείγματος (Hz) <input id="sample-hz" type="number" min="20" max="2000" value="130.81" step="any"></label>
+<p id="sample-status" role="status"></p>
 </section>
 </main>
 <script>
 const get = id => document.getElementById(id);
-const names = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ','ΝΗ΄'];
+const degrees = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ'];
+const indices = Array.from({length:22},(_,i)=>i-7);
+function noteName(index) {
+  const octave = Math.floor(index/7);
+  return degrees[(index%7+7)%7] + (octave < 0 ? '↓' : '΄'.repeat(octave));
+}
 // Each profile lists successive steps from lower to upper ΝΗ.
 const scales = {
   'Διατονικό': [12,10,8,12,12,10,8],
@@ -94,18 +103,19 @@ const harmonics = {
   reed:[0,0.85,0.09,0.34,0.06,0.18,0.03,0.09],
   pure:[0,1],
 };
-let ctx, gain, oscillator, selected = -1, generation = 0;
-const buttons = names.map((name, index) => {
+let ctx, gain, oscillator, sampleSource, sampleBuffer, selected = null, generation = 0, sampleRequest = 0;
+const buttons = indices.map(index => {
   const button = document.createElement('button');
-  button.textContent = name;
+  button.textContent = noteName(index);
   button.setAttribute('aria-pressed','false');
   button.onclick = () => play(index);
-  get('notes').append(button);
+  get(index >= 0 && index <= 7 ? 'notes' : 'extra-notes').append(button);
   return button;
 });
 function frequency(index) {
   const offset = get('offset').valueAsNumber;
-  const moria = scales[scaleName()].slice(0,index).reduce((sum, step) => sum + step,0);
+  const degree = (index%7+7)%7;
+  const moria = Math.floor(index/7)*72 + scales[scaleName()].slice(0,degree).reduce((sum, step) => sum + step,0);
   return lowNiHz * 2 ** ((moria+offset)/72);
 }
 function refresh() {
@@ -118,11 +128,22 @@ function refresh() {
   get('lower').disabled = amount <= Number(offset.min);
   get('raise').disabled = amount >= Number(offset.max);
   get('adjusted-base').value = frequency(0).toLocaleString('el-GR',{maximumFractionDigits:2}) + ' Hz';
-  buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
-  get('status').textContent = selected < 0 ? 'Σε παύση' : names[selected] + ' · ' + frequency(selected).toLocaleString('el-GR',{maximumFractionDigits:1}) + ' Hz';
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(indices[i] === selected)));
+  get('status').textContent = selected === null ? 'Σε παύση' : noteName(selected) + ' · ' + frequency(selected).toLocaleString('el-GR',{maximumFractionDigits:1}) + ' Hz';
+}
+function pitch(index, now) {
+  oscillator.frequency.setTargetAtTime(frequency(index),now,glideTimeConstant);
+  if (sampleSource) {
+    sampleSource.playbackRate.setTargetAtTime(sampleRateFor(index),now,glideTimeConstant);
+  }
+}
+function sampleRateFor(index) {
+  const input = get('sample-hz');
+  const reference = input.validity.valid && input.valueAsNumber > 0 ? input.valueAsNumber : lowNiHz;
+  return frequency(index)/reference;
 }
 function timbre() {
-  const amplitudes = new Float32Array(harmonics[get('tone').value]);
+  const amplitudes = new Float32Array(harmonics[get('tone').value] ?? harmonics.soft);
   oscillator.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(amplitudes.length),amplitudes));
 }
 async function play(index) {
@@ -143,7 +164,16 @@ async function play(index) {
       oscillator.start();
     }
     selected = index;
-    oscillator.frequency.setTargetAtTime(frequency(index),now,glideTimeConstant);
+    if (get('tone').value === 'sample' && sampleBuffer && !sampleSource) {
+      sampleSource = ctx.createBufferSource();
+      sampleSource.buffer = sampleBuffer;
+      sampleSource.loop = true;
+      sampleSource.connect(gain);
+      oscillator.disconnect();
+      sampleSource.playbackRate.value = sampleRateFor(index);
+      sampleSource.start();
+    }
+    pitch(index,now);
     gain.gain.setTargetAtTime(Number(get('volume').value)/250,now,.012);
     refresh();
   } catch {
@@ -152,17 +182,17 @@ async function play(index) {
 }
 function stop() {
   generation++;
-  selected = -1;
+  selected = null;
   if (gain) gain.gain.setTargetAtTime(0,ctx.currentTime,.012);
   refresh();
 }
 get('stop').onclick = stop;
 get('volume').oninput = () => {
-  if (selected >= 0 && gain) gain.gain.setTargetAtTime(Number(get('volume').value)/250,ctx.currentTime,.012);
+  if (selected !== null && gain) gain.gain.setTargetAtTime(Number(get('volume').value)/250,ctx.currentTime,.012);
 };
 function adjustBase() {
-  if (selected >= 0 && oscillator) {
-    oscillator.frequency.setTargetAtTime(frequency(selected),ctx.currentTime,glideTimeConstant);
+  if (selected !== null && oscillator) {
+    pitch(selected,ctx.currentTime);
   }
   refresh();
 }
@@ -170,7 +200,41 @@ get('offset').oninput = adjustBase;
 get('mode').onchange = adjustBase;
 get('lower').onclick = () => { get('offset').stepDown(); adjustBase(); };
 get('raise').onclick = () => { get('offset').stepUp(); adjustBase(); };
-get('tone').onchange = () => { if (oscillator) timbre(); };
+get('tone').onchange = () => {
+  const index = selected;
+  if (sampleSource) {
+    sampleSource.stop();
+    sampleSource.disconnect();
+    sampleSource = null;
+    oscillator.connect(gain);
+  }
+  if (oscillator && get('tone').value !== 'sample') timbre();
+  if (index !== null && get('tone').value === 'sample') play(index);
+};
+get('sample-hz').oninput = adjustBase;
+get('sample').onchange = async () => {
+  const file = get('sample').files[0];
+  if (!file) return;
+  const request = ++sampleRequest;
+  try {
+    ctx ??= new AudioContext();
+    const decoded = await ctx.decodeAudioData(await file.arrayBuffer());
+    if (request !== sampleRequest) return;
+    sampleBuffer = decoded;
+    if (!get('sample-option')) {
+      const option = document.createElement('option');
+      option.id = 'sample-option';
+      option.value = 'sample';
+      option.textContent = 'Τοπικό δείγμα WAV';
+      get('tone').append(option);
+    }
+    get('tone').value = 'sample';
+    get('tone').onchange();
+    get('sample-status').textContent = 'Το δείγμα φορτώθηκε τοπικά.';
+  } catch {
+    if (request === sampleRequest) get('sample-status').textContent = 'Το δείγμα δεν μπόρεσε να διαβαστεί.';
+  }
+};
 window.addEventListener('pagehide',stop);
 refresh();
 </script>
