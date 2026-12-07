@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="el">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ισοκράτης</title>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L6S7C056LJ"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { window.dataLayer.push(arguments); }
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied'
+});
+gtag('js', new Date());
+gtag('config', 'G-L6S7C056LJ');
+</script>
+<style>
+:root{color-scheme:light;--ink:#32241c;--red:#741f32;--gold:#a38146;--rule:#d7c5a3;--paper:#fbf5e7}
+*{box-sizing:border-box}
+body{margin:0;background:#eee2ca;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{max-width:43rem;margin:auto;padding:clamp(1rem,5vw,2.5rem)}
+header{text-align:center;padding:1.2rem 0 1rem;border-block:3px double var(--gold)}
+h1,h2,#notes button{font-family:Georgia,"Times New Roman",serif;color:var(--red)}
+h1{font-size:clamp(2.6rem,9vw,4.3rem);font-weight:500;line-height:1.1;margin:.15rem 0 .45rem}
+h2{font-size:1.3rem;margin:0 0 .85rem}
+header p{margin:0}
+.ornament{display:flex;align-items:center;justify-content:center;gap:.7rem;color:var(--gold)}
+.ornament::before,.ornament::after{content:"";width:2.8rem;border-top:1px solid currentColor}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:1rem;padding:clamp(.8rem,4vw,1.4rem);margin-block:1rem;box-shadow:0 .2rem .6rem #54371513}
+#notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.4rem,2vw,.9rem);max-width:31rem;margin-inline:auto}
+button,select,input{font:inherit}
+button,select{color:var(--ink);background:#fffaf0;border:1px solid var(--gold);border-radius:.3rem;padding:.5rem .65rem}
+button,select{min-height:2.85rem;touch-action:manipulation}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #946a26;outline-offset:3px}
+#notes button{display:grid;place-items:center;aspect-ratio:1;width:100%;border-radius:50%;font-size:clamp(1rem,4.8vw,1.6rem);font-weight:700;padding:0;background:#fffaf0;box-shadow:inset 0 0 0 3px var(--paper)}
+#notes button[aria-pressed=true],#stop{background:var(--red);border-color:var(--red);color:#fff8e8}
+#notes button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff8e845}
+#stop{width:100%;border-radius:999px;font-weight:650}
+.base-controls{display:flex;align-items:center;gap:.65rem}
+.base-controls button{flex:0 0 2.85rem;width:2.85rem;border-radius:50%;padding:0;font-size:1.35rem}
+.base-controls input{flex:1;min-width:0}
+label{display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-block:.8rem}
+input[type=range]{width:45%;accent-color:var(--red)}
+@media(max-width:350px){main{padding:.75rem}#notes{gap:.35rem}}
+#status{min-height:1.5em;margin:.75rem 0;color:var(--red);font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+output{font-variant-numeric:tabular-nums}
+small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d4738}
+</style>
+<main>
+<header>
+<div class="ornament" aria-hidden="true">✦</div>
+<h1>Ισοκράτης</h1>
+<p>Πάτησε έναν φθόγγο για να κρατήσεις το ίσο.</p>
+</header>
+<section class="panel" aria-label="Φθόγγοι">
+<h2>Φθόγγοι</h2>
+<label>Ήχος <select id="mode"></select></label>
+<p id="profile"></p>
+<div id="notes"></div>
+<p id="status" role="status">Σε παύση</p>
+<button id="stop" type="button">Παύση</button>
+</section>
+<section class="panel" aria-label="Ρυθμίσεις ήχου">
+<h2>Κούρδισμα και ήχος</h2>
+<label for="offset">Διόρθωση βάσης <output id="offset-value" for="offset">0 μόρια</output></label>
+<div class="base-controls">
+<button id="lower" type="button" aria-label="Μείωση κατά 1 μόριο">−</button>
+<input id="offset" type="range" min="-72" max="72" step="1" value="0">
+<button id="raise" type="button" aria-label="Αύξηση κατά 1 μόριο">+</button>
+</div>
+<p>Χαμηλό ΝΗ: <output id="adjusted-base">130,81 Hz</output></p>
+<label>Ένταση<input id="volume" type="range" min="0" max="100" value="35"></label>
+<label>Ηχόχρωμα<select id="tone"><option value="soft">Απαλό</option><option value="voice">Φωνητικό</option><option value="choir">Χορωδιακό</option><option value="organ">Όργανο</option><option value="reed">Γλωσσίδι</option><option value="pure">Καθαρό</option></select></label>
+<small>Ενδεικτικά προφίλ 72 μορίων για σταθερό ίσο. Οι παραλλαγές και οι έλξεις εξαρτώνται από το μέλος. Συνθετικά ηχοχρώματα.</small>
+</section>
+<p><a href="./pa/">Κλασικός Ισοκράτης PA · προεπισκόπηση</a></p>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const names = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ','ΝΗ΄'];
+// Each profile lists successive steps from lower to upper ΝΗ.
+const scales = {
+  'Διατονικό': [12,10,8,12,12,10,8],
+  'Μαλακό χρωματικό': [8,14,8,12,8,14,8],
+  'Σκληρό χρωματικό': [4,6,20,4,12,6,20],
+  'Εναρμόνιο': [12,12,6,12,12,6,12],
+};
+const modes = [
+  ['Α΄', 'Διατονικό'], ['Β΄', 'Μαλακό χρωματικό'],
+  ['Γ΄', 'Εναρμόνιο'], ['Δ΄', 'Διατονικό'],
+  ['Πλ. Α΄', 'Διατονικό'], ['Πλ. Β΄', 'Σκληρό χρωματικό'],
+  ['Βαρύς', 'Εναρμόνιο'], ['Πλ. Δ΄', 'Διατονικό'],
+];
+for (const [index, [name]] of modes.entries()) {
+  const option = document.createElement('option');
+  option.value = String(index);
+  option.textContent = name;
+  get('mode').append(option);
+}
+function scaleName() {
+  return modes[Number(get('mode').value)][1];
+}
+const lowNiHz = 130.81;
+const glideTimeConstant = 0.02; // About 60 ms for 95% of the pitch change.
+const harmonics = {
+  soft:[0,0.76,0.2,0.1],
+  voice:[0,0.82,0.33,0.25,0.16,0.05,0.035,0.04],
+  choir:[0,0.7,0.28,0.22,0.11,0.07],
+  organ:[0,1,0.5,0.06,0.25,0.025,0.12],
+  reed:[0,0.85,0.09,0.34,0.06,0.18,0.03,0.09],
+  pure:[0,1],
+};
+let ctx, gain, oscillator, selected = -1, generation = 0;
+const buttons = names.map((name, index) => {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.setAttribute('aria-pressed','false');
+  button.onclick = () => play(index);
+  get('notes').append(button);
+  return button;
+});
+function frequency(index) {
+  const offset = get('offset').valueAsNumber;
+  const moria = scales[scaleName()].slice(0,index).reduce((sum, step) => sum + step,0);
+  return lowNiHz * 2 ** ((moria+offset)/72);
+}
+function refresh() {
+  const offset = get('offset');
+  const amount = offset.valueAsNumber;
+  const scale = scaleName();
+  get('profile').textContent = scale + ' · ΝΗ–ΝΗ΄: ' + scales[scale].join('–') + ' μόρια';
+  get('offset-value').value = (amount > 0 ? '+' : '') + amount + (Math.abs(amount) === 1 ? ' μόριο' : ' μόρια');
+  offset.setAttribute('aria-valuetext',get('offset-value').value);
+  get('lower').disabled = amount <= Number(offset.min);
+  get('raise').disabled = amount >= Number(offset.max);
+  get('adjusted-base').value = frequency(0).toLocaleString('el-GR',{maximumFractionDigits:2}) + ' Hz';
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === selected)));
+  get('status').textContent = selected < 0 ? 'Σε παύση' : names[selected] + ' · ' + frequency(selected).toLocaleString('el-GR',{maximumFractionDigits:1}) + ' Hz';
+}
+function timbre() {
+  const amplitudes = new Float32Array(harmonics[get('tone').value]);
+  oscillator.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(amplitudes.length),amplitudes));
+}
+async function play(index) {
+  const request = ++generation;
+  try {
+    ctx ??= new AudioContext();
+    await ctx.resume();
+    if (request !== generation) return;
+    const now = ctx.currentTime;
+    if (!oscillator) {
+      gain = ctx.createGain();
+      gain.gain.value = 0;
+      gain.connect(ctx.destination);
+      oscillator = ctx.createOscillator();
+      timbre();
+      oscillator.frequency.value = frequency(index);
+      oscillator.connect(gain);
+      oscillator.start();
+    }
+    selected = index;
+    oscillator.frequency.setTargetAtTime(frequency(index),now,glideTimeConstant);
+    gain.gain.setTargetAtTime(Number(get('volume').value)/250,now,.012);
+    refresh();
+  } catch {
+    get('status').textContent = 'Δεν ήταν δυνατή η έναρξη του ήχου.';
+  }
+}
+function stop() {
+  generation++;
+  selected = -1;
+  if (gain) gain.gain.setTargetAtTime(0,ctx.currentTime,.012);
+  refresh();
+}
+get('stop').onclick = stop;
+get('volume').oninput = () => {
+  if (selected >= 0 && gain) gain.gain.setTargetAtTime(Number(get('volume').value)/250,ctx.currentTime,.012);
+};
+function adjustBase() {
+  if (selected >= 0 && oscillator) {
+    oscillator.frequency.setTargetAtTime(frequency(selected),ctx.currentTime,glideTimeConstant);
+  }
+  refresh();
+}
+get('offset').oninput = adjustBase;
+get('mode').onchange = adjustBase;
+get('lower').onclick = () => { get('offset').stepDown(); adjustBase(); };
+get('raise').onclick = () => { get('offset').stepUp(); adjustBase(); };
+get('tone').onchange = () => { if (oscillator) timbre(); };
+window.addEventListener('pagehide',stop);
+refresh();
+</script>
+</html>
