@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Ισοκράτης N</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: #ddd; font: 1rem system-ui, sans-serif; }
+main { max-width: 46rem; min-height: 100svh; margin: auto; display: flex; flex-direction: column; padding: 1rem .75rem .4rem; }
+.top { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3rem; padding-top: clamp(.5rem,5vh,3rem); }
+.step { display: flex; align-items: center; justify-content: center; gap: .25rem; }
+.top button { background: transparent; color: white; border: 0; min-width: 44px; min-height: 44px; font-size: 1.4rem; cursor: pointer; }
+.step output { min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.readouts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem .4rem; font-size: clamp(.72rem,2.9vw,1.3rem); margin-block: .6rem; }
+.readouts small { color: #aaa; font-size: inherit; margin-right: .25rem; }
+.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem,3vw,1.3rem); width: 86%; max-width: 38rem; margin: auto; padding-block: 1rem; }
+.key {
+  appearance: none; width: 100%; aspect-ratio: 1; border: 0; border-radius: 50%;
+  background: #000 url("metal_button2.png") center / 111% no-repeat;
+  color: #000; font: 600 clamp(1.3rem, 8vw, 3.8rem) system-ui, sans-serif; cursor: pointer;
+}
+.key.accidental { color: #092bdd; }
+.key:active, .key[aria-pressed="true"] {
+  background-image: url("metal_button_pressed2.png");
+  box-shadow: 0 0 0 3px #6699ff;
+}
+.key:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.volume { display: flex; align-items: center; gap: 1rem; width: 76%; margin: auto; padding-block: 1rem; }
+.volume input { flex: 1; min-width: 0; accent-color: #3b72ff; }
+footer { display: flex; justify-content: space-between; gap: .5rem; color: #aaa; font-size: .75rem; }
+a { color: inherit; }
+dialog { color: #eee; background: #222; border: 1px solid #888; max-width: min(25rem, 90vw); }
+dialog label { display: block; margin-block: .75rem; }
+dialog::backdrop { background: #0009; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="top">
+<div class="step"><button type="button" data-step="-1" aria-label="Μείωση βάσης">⌄</button><output id="base">+0</output><button type="button" data-step="1" aria-label="Αύξηση βάσης">⌃</button></div>
+<div class="step"><button type="button" data-fine="-0.1" aria-label="Μείωση μικρορύθμισης">⌄</button><output id="fine">+0.0</output><button type="button" data-fine="0.1" aria-label="Αύξηση μικρορύθμισης">⌃</button></div>
+<button id="options" type="button" aria-label="Ρυθμίσεις">⋮</button>
+</div>
+<div class="readouts">
+<div><small>Βάση/Σ</small> <span id="status" role="status">+0.0 μ　0.00 Hz</span></div>
+<div><small>Ήχος</small> <span id="voice-label">sPro light [220.0Hz]</span></div>
+<div><small>Κλίμαξ</small> <span id="scale-label">Επιτροπή, Διατονική+</span></div>
+<div><small>Fade</small> <span id="fade-label">Μεσαίο</span></div>
+</div>
+</header>
+<section id="voice-tuner" aria-label="Κουρδιστήρι φωνής"></section>
+<div class="keys" aria-label="Φθόγγοι"></div>
+<label class="volume"><output id="level">3</output><input id="volume" type="range" min="0" max="15" value="3" aria-label="Ένταση"></label>
+<footer><a href="../">Ισοκράτης N · Αρχική</a><span>© 2015–18, Π. Παπαδημητρίου</span></footer>
+</main>
+<dialog id="settings"><form method="dialog">
+<p>Προεπισκόπηση με την αρχική χροιά sPro light και την κλίμακα Επιτροπή, Διατονική+.</p>
+<button id="install" type="button">Εγκατάσταση εφαρμογής</button>
+<p id="install-help" role="status" hidden></p>
+<button>Κλείσιμο</button>
+</form></dialog>
+<script src="./voice-tuner-v7.js"></script>
+<script>
+const keys = document.querySelector('.keys');
+const status = document.getElementById('status');
+let installPrompt;
+const installHelp = document.getElementById('install-help');
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+});
+document.getElementById('install').onclick = async () => {
+  if (installPrompt) {
+    const prompt = installPrompt;
+    installPrompt = undefined;
+    await prompt.prompt();
+    return;
+  }
+  installHelp.textContent = 'Στο Android, άνοιξε το μενού του Chrome και διάλεξε «Εγκατάσταση εφαρμογής». Σε iPhone, άνοιξε τη σελίδα στο Safari και διάλεξε «Κοινή χρήση» → «Προσθήκη στην οθόνη αφετηρίας».';
+  installHelp.hidden = false;
+};
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(console.warn);
+}
+let base = 0;
+let fine = 0;
+const samples = ['g3','a3','b3','c4','d4','b3','e4','f4','f4','g4','a4','a4'];
+const targets = [42,54,64,72,84,60,94,102,106,114,126,132];
+const sourceMoria = [42,54,66,72,84,66,96,102,102,114,126,126];
+const sourceCents = [-4,-5,-5,-2,-1,-3,4,0,-2,5,-1,-1];
+const buffers = new Map();
+let context, active, selected = null, request = 0;
+const audioContext = () => context ??= new AudioContext();
+let reference;
+function playbackReference() {
+  if (!reference) {
+    reference = audioContext().createAnalyser();
+    reference.fftSize = 16384;
+    reference.connect(context.destination);
+  }
+  return reference;
+}
+const signed = (number, digits) => (number < 0 ? '' : '+') + number.toFixed(digits);
+const hz = index => 110 * 2 ** ((targets[index] - 54 + base + fine) / 72);
+const rate = index => 2 ** ((targets[index] - sourceMoria[index] - sourceCents[index] * .06 + base + fine) / 72);
+async function loadSample(name) {
+  const response = await fetch('audio/' + name + '.wav');
+  if (!response.ok) throw new Error('Sample unavailable');
+  const wav = await response.arrayBuffer();
+  const data = new Uint8Array(wav, 44);
+  for (let i = 0; i < data.length; i++) {
+    if (i < 5224 || i >= data.length - 5206) data[i] ^= i % 2 ? 21 : 61;
+  }
+  return context.decodeAudioData(wav);
+}
+function release() {
+  if (!active) return;
+  const now = context.currentTime;
+  active.gain.gain.setTargetAtTime(0, now, .02);
+  active.source.stop(now + .12);
+  active = undefined;
+}
+const volume = () => Number(document.getElementById('volume').value) / 15;
+async function play(index) {
+  const current = ++request;
+  release();
+  selected = index;
+  refresh();
+  if (index === null) return;
+  try {
+    await audioContext().resume();
+    const name = samples[index];
+    if (!buffers.has(name)) buffers.set(name, loadSample(name).catch(error => {
+      buffers.delete(name);
+      throw error;
+    }));
+    const buffer = await buffers.get(name);
+    if (current !== request) return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    source.playbackRate.value = rate(index);
+    gain.gain.value = 0;
+    source.connect(gain).connect(playbackReference());
+    source.onended = () => { source.disconnect(); gain.disconnect(); };
+    source.start();
+    gain.gain.setTargetAtTime(volume(), context.currentTime, .02);
+    active = {source, gain};
+  } catch {
+    if (current !== request) return;
+    selected = null;
+    refresh();
+    status.textContent = 'Το δείγμα δεν έπαιξε. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.';
+  }
+}
+function refresh() {
+  document.getElementById('base').value = signed(base, 0);
+  document.getElementById('fine').value = signed(fine, 1);
+  status.textContent = signed(base + fine, 1) + ' μ　' + (selected === null ? 0 : hz(selected)).toFixed(2) + ' Hz';
+  [...keys.children].forEach((key, index) => key.setAttribute('aria-pressed', String(index === selected)));
+  if (active && selected !== null) active.source.playbackRate.setTargetAtTime(rate(selected), context.currentTime, .02);
+}
+for (const button of document.querySelectorAll('[data-step], [data-fine]')) {
+  button.onclick = () => {
+    if (button.dataset.step) base += Number(button.dataset.step);
+    if (button.dataset.fine) fine = Math.round((fine + Number(button.dataset.fine)) * 10) / 10;
+    refresh();
+  };
+}
+document.getElementById('volume').oninput = (event) => {
+  document.getElementById('level').value = event.target.value;
+  if (active) active.gain.gain.setTargetAtTime(volume(), context.currentTime, .02);
+};
+document.getElementById('options').onclick = () => document.getElementById('settings').showModal();
+window.addEventListener('pagehide', () => play(null));
+const noteNames = ['δι','κε','ζω','Νη','Πα','ζωb','Βου','Γα','Γα#','Δι','Κε','Ζωb'];
+for (const [index, name] of noteNames.entries()) {
+  const key = document.createElement('button');
+  key.type = 'button';
+  key.className = 'key';
+  if (/[b#]/.test(name)) key.classList.add('accidental');
+  key.textContent = name;
+  key.setAttribute('aria-pressed', 'false');
+  key.addEventListener('click', () => play(selected === index ? null : index));
+  keys.append(key);
+}
+mountVoiceTuner(document.getElementById('voice-tuner'), {
+  notes: () => noteNames.map((name,index) => ({name,hz:hz(index)})),
+  audioContext,
+  playbackReference,
+  currentDrone: () => active && selected !== null ? hz(selected) : null,
+});
+</script>
+</body>
+</html>
