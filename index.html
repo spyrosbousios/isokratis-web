@@ -77,7 +77,10 @@ small{display:block;border-top:1px solid var(--rule);padding-top:.7rem;color:#5d
 <small>Ενδεικτικά προφίλ 72 μορίων για σταθερό ίσο. Οι παραλλαγές και οι έλξεις εξαρτώνται από το μέλος. Συνθετικά ηχοχρώματα.</small>
 </section>
 <p><a href="./pa/">Κλασικός Ισοκράτης PA · προεπισκόπηση</a></p>
+<p><a href="./N/">Ισοκράτης N · κλασικά πλήκτρα με κουρδιστήρι</a></p>
+<section id="voice-tuner" aria-label="Κουρδιστήρι φωνής"></section>
 </main>
+<script src="./voice-tuner.js"></script>
 <script>
 const get = id => document.getElementById(id);
 const names = ['ΝΗ','ΠΑ','ΒΟΥ','ΓΑ','ΔΙ','ΚΕ','ΖΩ','ΝΗ΄'];
@@ -192,5 +195,10 @@ get('raise').onclick = () => { get('offset').stepUp(); adjustBase(); };
 get('tone').onchange = () => { if (oscillator) timbre(); };
 window.addEventListener('pagehide',stop);
 refresh();
+mountVoiceTuner(get('voice-tuner'), {
+  notes: () => names.map((name,index) => ({name,hz:frequency(index)})),
+  stopDrone: stop,
+  keys: get('notes'),
+});
 </script>
 </html>
