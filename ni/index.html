@@ -29,13 +29,16 @@ main { max-width: 46rem; min-height: 100svh; margin: auto; display: flex; flex-d
 .step output { min-width: 2rem; text-align: center; font-variant-numeric: tabular-nums; }
 .readouts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .25rem .4rem; font-size: clamp(.72rem,2.9vw,1.3rem); margin-block: .6rem; }
 .readouts small { color: #aaa; font-size: inherit; margin-right: .25rem; }
-.keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem,3vw,1.3rem); width: 86%; max-width: 38rem; margin: auto; padding-block: 1rem; }
+.keyboard { width: min(94%, 38rem); margin: auto; padding-block: 1rem; }
+.keyboard h2 { margin: .25rem 0 .65rem; font-size: .9rem; font-weight: 500; color: #bbb; }
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.5rem, 3vw, 1.15rem); }
+.keys + h2 { margin-top: 1.4rem; }
+.keys.additional { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 22rem; }
 .key {
   appearance: none; width: 100%; aspect-ratio: 1; border: 0; border-radius: 50%;
   background: #000 url("metal_button2.png") center / 111% no-repeat;
-  color: #000; font: 600 clamp(1.3rem, 8vw, 3.8rem) system-ui, sans-serif; cursor: pointer;
+  color: #000; font: 600 clamp(1.15rem, 6vw, 3rem) system-ui, sans-serif; cursor: pointer;
 }
-.key.upper-ni { grid-column: 2; }
 .key.accidental { color: #092bdd; }
 .key:active, .key[aria-pressed="true"] {
   background-image: url("metal_button_pressed2.png");
@@ -80,7 +83,12 @@ dialog::backdrop { background: #0009; }
   <div class="pitch-labels" aria-hidden="true"><span>Χαμηλότερα</span><span>0</span><span>Ψηλότερα</span></div>
   <p id="mic-status" role="status">Η ανάλυση φωνής γίνεται στη συσκευή.</p>
 </section>
-<div class="keys" aria-label="Φθόγγοι"></div>
+<div class="keyboard">
+  <h2 id="scale-keys-title">Διατονική κλίμακα</h2>
+  <div class="keys" id="scale-keys" role="group" aria-labelledby="scale-keys-title"></div>
+  <h2 id="additional-keys-title">Χαμηλοί φθόγγοι και αλλοιώσεις</h2>
+  <div class="keys additional" id="additional-keys" role="group" aria-labelledby="additional-keys-title"></div>
+</div>
 <label class="volume"><output id="level">3</output><input id="volume" type="range" min="0" max="15" value="3" aria-label="Ένταση"></label>
 <footer><a href="../">Ισοκράτης NI</a><span>© 2015–18, Π. Παπαδημητρίου</span></footer>
 </main>
@@ -97,7 +105,7 @@ dialog::backdrop { background: #0009; }
 </form></dialog>
 <script type="module">
 import { attachVoiceTuner } from './analysis-v2/voice-tuner.js';
-const keys = document.querySelector('.keys');
+const keyButtons = [];
 const status = document.getElementById('status');
 let installPrompt;
 const installHelp = document.getElementById('install-help');
@@ -120,11 +128,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 let base = 0;
 let fine = 0;
-const samples = ['g3','a3','b3','c4','d4','b3','e4','f4','f4','g4','a4','a4','c4'];
-const targets = [42,54,64,72,84,60,94,102,106,114,126,132,144];
+const samples = ['g3','a3','b3','c4','d4','b3','e4','f4','f4','g4','a4','a4','c4','b3'];
+const targets = [42,54,64,72,84,60,94,102,106,114,126,132,144,136];
 const naturalNotes = ['ΝΗ', 'ΠΑ', 'ΒΟΥ', 'ΓΑ', 'ΔΙ', 'ΚΕ', 'ΖΩ'];
-// The PA keyboard supplies the natural degrees, including low ΖΩ.
-const scale = [3, 4, 6, 7, 9, 10, 2].map((index, degree) => ({
+// Natural degrees used by both the keyboard and the voice tuner.
+const scale = [3, 4, 6, 7, 9, 10, 13].map((index, degree) => ({
   name: naturalNotes[degree],
   moria: (targets[index] - targets[3] + 72) % 72,
 }));
@@ -195,7 +203,7 @@ function refresh() {
   document.getElementById('base').value = signed(base, 0);
   document.getElementById('fine').value = signed(fine, 1);
   status.textContent = signed(base + fine, 1) + ' μ　' + (selected === null ? 0 : hz(selected)).toFixed(2) + ' Hz';
-  [...keys.children].forEach((key, index) => key.setAttribute('aria-pressed', String(index === selected)));
+  keyButtons.forEach((key, index) => key.setAttribute('aria-pressed', String(index === selected)));
   if (active && selected !== null) active.source.playbackRate.setTargetAtTime(rate(selected), context.currentTime, .02);
 }
 for (const button of document.querySelectorAll('[data-step], [data-fine]')) {
@@ -212,19 +220,25 @@ document.getElementById('volume').oninput = (event) => {
 };
 document.getElementById('options').onclick = () => document.getElementById('settings').showModal();
 window.addEventListener('pagehide', () => play(null));
-for (const [index, name] of ['δι','κε','ζω','Νη','Πα','ζωb','Βου','Γα','Γα#','Δι','Κε','Ζωb','Νη′'].entries()) {
-  const key = document.createElement('button');
-  key.type = 'button';
-  key.className = 'key';
-  if (/[b#]/.test(name)) key.classList.add('accidental');
-  if (name === 'Νη′') {
-    key.classList.add('upper-ni');
-    key.setAttribute('aria-label', 'Νη άνω οκτάβας');
+const keyGroups = [
+  ['scale-keys', [[3, 'Νη'], [4, 'Πα'], [6, 'Βου'], [7, 'Γα'], [9, 'Δι'], [10, 'Κε'], [13, 'Ζω'], [12, 'Νη′', 'Νη άνω οκτάβας']]],
+  ['additional-keys', [[0, 'δι', 'Δι κάτω οκτάβας'], [1, 'κε', 'Κε κάτω οκτάβας'], [5, 'ζω♭', 'Ζω ύφεση κάτω οκτάβας'],
+    [2, 'ζω', 'Ζω κάτω οκτάβας'], [8, 'Γα♯', 'Γα δίεση'], [11, 'Ζω♭', 'Ζω ύφεση']]],
+];
+for (const [groupId, notes] of keyGroups) {
+  const group = document.getElementById(groupId);
+  for (const [index, name, label] of notes) {
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.className = 'key';
+    if (/[♭♯]/.test(name)) key.classList.add('accidental');
+    if (label) key.setAttribute('aria-label', label);
+    key.textContent = name;
+    key.setAttribute('aria-pressed', 'false');
+    key.addEventListener('click', () => play(selected === index ? null : index));
+    keyButtons[index] = key;
+    group.append(key);
   }
-  key.textContent = name;
-  key.setAttribute('aria-pressed', 'false');
-  key.addEventListener('click', () => play(selected === index ? null : index));
-  keys.append(key);
 }
 </script>
 </body>
