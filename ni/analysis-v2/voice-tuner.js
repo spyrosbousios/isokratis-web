@@ -111,7 +111,7 @@ export function attachVoiceTuner(getContext, scale, initialReference) {
     if (failure) {
       clearReading();
       status(failure);
-    } else if (elapsed > holdMs) {
+    } else if (lastTime !== undefined && elapsed > holdMs) {
       clearReading();
       status(listeningMessage);
     } else if (lastTime !== undefined && frame?.reason !== 'accepted') {
@@ -193,6 +193,7 @@ export function attachVoiceTuner(getContext, scale, initialReference) {
         lastFrame = performance.now();
         counts[data.reason] = (counts[data.reason] ?? 0) + 1;
         if (data.reason !== 'accepted') {
+          if (lastTime === undefined) recent.length = 0;
           checkSignal();
           return;
         }
