@@ -35,6 +35,7 @@ main { max-width: 46rem; min-height: 100svh; margin: auto; display: flex; flex-d
   background: #000 url("metal_button2.png") center / 111% no-repeat;
   color: #000; font: 600 clamp(1.3rem, 8vw, 3.8rem) system-ui, sans-serif; cursor: pointer;
 }
+.key.upper-ni { grid-column: 2; }
 .key.accidental { color: #092bdd; }
 .key:active, .key[aria-pressed="true"] {
   background-image: url("metal_button_pressed2.png");
@@ -119,8 +120,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 let base = 0;
 let fine = 0;
-const samples = ['g3','a3','b3','c4','d4','b3','e4','f4','f4','g4','a4','a4'];
-const targets = [42,54,64,72,84,60,94,102,106,114,126,132];
+const samples = ['g3','a3','b3','c4','d4','b3','e4','f4','f4','g4','a4','a4','c4'];
+const targets = [42,54,64,72,84,60,94,102,106,114,126,132,144];
 const naturalNotes = ['ΝΗ', 'ΠΑ', 'ΒΟΥ', 'ΓΑ', 'ΔΙ', 'ΚΕ', 'ΖΩ'];
 // The PA keyboard supplies the natural degrees, including low ΖΩ.
 const scale = [3, 4, 6, 7, 9, 10, 2].map((index, degree) => ({
@@ -211,11 +212,15 @@ document.getElementById('volume').oninput = (event) => {
 };
 document.getElementById('options').onclick = () => document.getElementById('settings').showModal();
 window.addEventListener('pagehide', () => play(null));
-for (const [index, name] of ['δι','κε','ζω','Νη','Πα','ζωb','Βου','Γα','Γα#','Δι','Κε','Ζωb'].entries()) {
+for (const [index, name] of ['δι','κε','ζω','Νη','Πα','ζωb','Βου','Γα','Γα#','Δι','Κε','Ζωb','Νη′'].entries()) {
   const key = document.createElement('button');
   key.type = 'button';
   key.className = 'key';
   if (/[b#]/.test(name)) key.classList.add('accidental');
+  if (name === 'Νη′') {
+    key.classList.add('upper-ni');
+    key.setAttribute('aria-label', 'Νη άνω οκτάβας');
+  }
   key.textContent = name;
   key.setAttribute('aria-pressed', 'false');
   key.addEventListener('click', () => play(selected === index ? null : index));
