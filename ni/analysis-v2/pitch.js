@@ -24,7 +24,7 @@ export function createPitchDetector(rate, size, adaptive = true) {
       if (++misses >= 6) previousHz = undefined;
       return { reason, hz, clarity, rms, gate };
     };
-    if (rms < .00008 || (!adaptive && rms < gate)) return reject('low-rms');
+    if (rms < (adaptive ? .000025 : gate)) return reject('low-rms');
 
     // YIN cumulative mean normalized difference, using a fixed comparison window.
     let cumulative = 0;
@@ -56,7 +56,7 @@ export function createPitchDetector(rate, size, adaptive = true) {
       candidate ??= { hz, clarity: 1 - center };
       if (center > .16 && !stable) continue;
       // A quiet but strongly periodic input can pass below the adaptive noise gate.
-      if (rms < gate && (center > (stable ? .15 : .07))) continue;
+      if (rms < gate && center > (stable ? .24 : .10)) continue;
       previousHz = hz;
       misses = 0;
       return { reason: 'accepted', hz, clarity: 1 - center, rms, gate };

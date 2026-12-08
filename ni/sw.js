@@ -1,5 +1,5 @@
 const prefix = 'isokratis-ni-';
-const cacheName = prefix + 'v3';
+const cacheName = prefix + 'v4';
 const appUrl = new URL('./', self.location);
 const audioFiles = ['g3','a3','b3','c4','d4','e4','f4','g4','a4'];
 const files = [
