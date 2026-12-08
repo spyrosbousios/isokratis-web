@@ -1,0 +1,38 @@
+.tuner {
+  margin-block: .6rem .25rem;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+  border: 1px solid #3b4657;
+  border-radius: 1.25rem;
+  background: linear-gradient(155deg, #1a202a, #101215 65%);
+  text-align: center;
+  --pitch-color: #9eacc2;
+}
+.tuner-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.tuner-heading h1 { font-size: 1.1rem; margin: 0; color: #eef2fa; }
+#microphone {
+  min-height: 44px; padding: .5rem .75rem; border: 1px solid #748caf; border-radius: .65rem;
+  background: #222f43; color: #f3f7ff; font: inherit; font-size: .9rem; cursor: pointer;
+}
+#microphone[aria-pressed="true"] { background: #344967; }
+#microphone:focus-visible { outline: 2px solid #d5e4ff; outline-offset: 3px; }
+.pitch-note { color: var(--pitch-color); font-size: clamp(3.2rem, 15vw, 5.2rem); font-weight: 720; line-height: 1.05; margin-top: .2rem; }
+.pitch-measurements, .pitch-labels { display: flex; justify-content: space-between; gap: .5rem; color: #c8d0dd; font-size: .9rem; }
+.pitch-measurements { justify-content: center; gap: 1.2rem; margin: .4rem 0 1rem; font-variant-numeric: tabular-nums; }
+.pitch-track {
+  position: relative; height: .6rem; border-radius: 1rem;
+  background: linear-gradient(90deg, #8b3c44, #9a652e 23%, #397158 44%, #397158 56%, #9a652e 77%, #8b3c44);
+}
+.pitch-track::before { content: ''; position: absolute; left: 50%; width: 2px; height: 100%; background: #fff; }
+#pitch-marker {
+  position: absolute; inset: 50% auto auto 50%; width: 5px; height: 1.35rem; border-radius: .25rem;
+  background: var(--pitch-color); box-shadow: 0 0 0 2px #101215; transform: translate(-50%, -50%);
+  transition: left 65ms linear;
+}
+#pitch-marker.snap { transition: none; }
+.pitch-labels { margin-top: .6rem; }
+#mic-status { color: #c8d0dd; font-size: .9rem; min-height: 1.3em; margin: .75rem 0 0; }
+.tuner[data-accuracy="good"] { --pitch-color: #77e7aa; }
+.tuner[data-accuracy="near"] { --pitch-color: #ffba68; }
+.tuner[data-accuracy="far"] { --pitch-color: #ff8890; }
+.tuner[data-accuracy="held"] { --pitch-color: #9eacc2; }
+@media (prefers-reduced-motion: reduce) { #pitch-marker { transition: none; } }
