@@ -87,10 +87,15 @@ dialog::backdrop { background: #0009; }
 <p>Προεπισκόπηση με την αρχική χροιά sPro light και την κλίμακα Επιτροπή, Διατονική+.</p>
 <button id="install" type="button">Εγκατάσταση εφαρμογής</button>
 <p id="install-help" role="status" hidden></p>
+<details id="voice-diagnostics">
+<summary>Διαγνωστικά μικροφώνου</summary>
+<label><input id="voice-echo" type="checkbox" checked> Ακύρωση ηχούς (επιλογή πριν την ενεργοποίηση)</label>
+<pre id="voice-diagnostic-output" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:12rem;overflow:auto"></pre>
+</details>
 <button>Κλείσιμο</button>
 </form></dialog>
 <script type="module">
-import { attachVoiceTuner } from './voice-tuner.js';
+import { attachVoiceTuner } from './analysis-v2/voice-tuner.js';
 const keys = document.querySelector('.keys');
 const status = document.getElementById('status');
 let installPrompt;
