@@ -144,7 +144,27 @@ $('rs').onclick=function(){shift=0;retune();ui()};
 
 /* Μικρόφωνο: ανάλυση τόνου με αυτοσυσχέτιση, μόνο τοπικά */
 var mctx=null,stream=null,an=null,buf=null,timer=null,hist=[];
+var lastLvl=0;
 function pitch(b,sr){
+  var n=b.length,i,lag,r0=0,mean=0;
+  for(i=0;i<n;i++)mean+=b[i];mean/=n;
+  for(i=0;i<n;i++){b[i]-=mean;r0+=b[i]*b[i]}
+  lastLvl=Math.sqrt(r0/n);
+  if(lastLvl<.004)return -1;
+  var lo=Math.floor(sr/900),hi=Math.min(Math.floor(sr/75),n>>1),r=new Float32Array(hi+2);
+  for(lag=lo-1;lag<=hi+1;lag++){var s=0;for(i=0;i<n-lag;i++)s+=b[i]*b[i+lag];r[lag]=s}
+  var d=lo;while(d<hi&&r[d]>r[d+1])d++;
+  var M=0;for(lag=d;lag<=hi;lag++)if(r[lag]>M)M=r[lag];
+  if(M<.3*r0)return -1;
+  for(lag=Math.max(d,lo+1);lag<=hi;lag++){
+    if(r[lag]>=.9*M&&r[lag]>=r[lag-1]&&r[lag]>=r[lag+1]){
+      var q=r[lag-1]-2*r[lag]+r[lag+1],sh=q?.5*(r[lag-1]-r[lag+1])/q:0;
+      return sr/(lag+sh);
+    }
+  }
+  return -1;
+}
+function pitchOld(b,sr){
   var n=b.length,rms=0,i,lag;
   for(i=0;i<n;i++)rms+=b[i]*b[i];
   if(Math.sqrt(rms/n)<.012)return -1;
@@ -174,13 +194,13 @@ function show(f){
   $('ptr').style.left=(50+pos/6*50)+'%';
   $('ptr').className='p'+(Math.abs(dev)<=1?' ok':'');
 }
-function tick(){an.getFloatTimeDomainData(buf);var f=pitch(buf,mctx.sampleRate);if(f<0)hist=[];show(f)}
+function tick(){an.getFloatTimeDomainData(buf);var f=pitch(buf,mctx.sampleRate);$('mn').textContent='Επίπεδο μικροφώνου: '+Math.min(100,Math.round(lastLvl*1500))+'%';if(f<0)hist=[];show(f)}
 $('mic').onclick=async function(){
   if(stream){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop()});stream=null;
     try{mctx.close()}catch(e){}mctx=null;hist=[];show(-1);$('mic').textContent='Άνοιγμα μικροφώνου';$('mic').classList.remove('on');return}
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
-    var AC=window.AudioContext||window.webkitAudioContext;mctx=new AC();
+    var AC0=window.AudioContext||window.webkitAudioContext;mctx=new AC0();if(mctx.resume)mctx.resume();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});if(mctx.resume)await mctx.resume();
+    
     var src=mctx.createMediaStreamSource(stream);an=mctx.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);
     src.connect(an);timer=setInterval(tick,45);
     $('mic').textContent='Κλείσιμο μικροφώνου';$('mic').classList.add('on');
