@@ -193,8 +193,8 @@ function show(f){
   if(f<0){$('vm').classList.remove('live');$('vn').textContent='—';$('vh').textContent='— Hz';$('dev').textContent='0 μόρια';$('ptr').style.left='50%';$('ptr').className='p';return}
   hist.push(f);if(hist.length>5)hist.shift();
   var s=hist.slice().sort(function(a,b){return a-b})[Math.floor(hist.length/2)];
-  var m=72*Math.log(s/tonic())/Math.LN2;m=((m%72)+72)%72;
-  var k=0,bd=99;DEG.forEach(function(d,i){if(Math.abs(m-d)<bd){bd=Math.abs(m-d);k=i}});
+  var m=72*Math.log(s/tonic())/Math.LN2;m=((m+4)%72+72)%72-4;
+  var k=0,bd=99;DEG.forEach(function(d,i){if(i<7&&Math.abs(m-d)<bd){bd=Math.abs(m-d);k=i}});
   var dev=m-DEG[k];
   $('vm').style.top=((1-m/72)*H)+'px';$('vm').classList.add('live');
   $('vn').textContent=NAMES[k];
