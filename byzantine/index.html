@@ -30,27 +30,25 @@ h2{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:17px;margin:1
 .ib{min-width:44px;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ib.on{background:var(--gold);color:var(--on)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
-.ro{margin-top:8px}
-.rt{display:flex;align-items:baseline;gap:10px;font-size:14px;color:var(--mute)}
-.rt b{font-family:'GFS Didot',Georgia,serif;font-size:26px;color:var(--red);font-weight:400;min-width:38px}
-.rt span:first-of-type{color:var(--ink);font-weight:700}
-.mt{position:relative;height:12px;margin:4px 0}
-.mt .t{position:absolute;left:0;right:0;top:4px;height:4px;background:var(--line);border-radius:2px}
-.mt .z{position:absolute;left:42%;width:16%;top:4px;height:4px;background:var(--ok);border-radius:2px}
-.mt .p{position:absolute;top:0;width:4px;height:12px;margin-left:-2px;background:var(--gold);left:50%;transition:left .1s;border-radius:2px}
-.mt .p.ok{background:var(--ok)}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ctl .cl{font-family:'GFS Didot',Georgia,serif;font-size:18px;color:var(--gold);min-width:52px}
+.ctl button{height:44px;border-radius:8px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.ctl .cb{width:52px;font-size:24px;touch-action:manipulation}
+.ctl .rs{padding:0 10px;font-size:13px;border-color:var(--line)}
+.ctl output{flex:1;text-align:center;font-weight:700;font-size:20px}
 .note{font-size:12px;color:var(--mute);margin:2px 0 0;min-height:16px}
 .lw{flex:1;min-height:0;position:relative;margin-top:4px}
-.ladder{position:absolute;top:24px;bottom:24px;left:10px;right:0;border-left:2px solid var(--gold)}
+.ladder{position:absolute;top:24px;bottom:24px;left:40px;right:0;border-left:2px solid var(--gold)}
+.gp{position:absolute;left:-36px;width:28px;text-align:right;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--gold);pointer-events:none}
+#vl{position:absolute;right:84px;bottom:3px;font-size:12px;font-weight:700;color:var(--red);background:var(--bg);padding:0 4px;border-radius:4px;white-space:nowrap}
+.vm.ok #vl{color:var(--ok)}
 .deg{position:absolute;left:0;width:100%;height:44px;margin-top:-22px;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0;text-align:left}
 .deg i{width:18px;height:2px;background:var(--gold);margin-left:-10px;flex:none}
-.deg span{font-family:'GFS Didot',Georgia,serif;font-size:26px;min-width:44px}
-.deg small{color:var(--mute);font-size:12px}
+.deg span{font-family:'GFS Didot',Georgia,serif;font-size:24px;min-width:44px}
 .deg[aria-pressed=true]{background:linear-gradient(90deg,transparent,var(--panel))}
-.deg[aria-pressed=true] span{color:var(--gold)}
-.deg[aria-pressed=true]::after{content:"ίσον";margin-left:auto;margin-right:6px;font-size:12px;font-weight:700;color:var(--on);background:var(--gold);padding:3px 10px;border-radius:10px}
-.vm{position:absolute;left:-10px;width:calc(100% + 10px);height:0;border-top:3px solid var(--red);box-shadow:0 0 8px var(--red);transition:top .12s,border-color .12s;opacity:0;pointer-events:none;z-index:2}
-.vm.ok{border-top-color:var(--ok);box-shadow:0 0 8px var(--ok)}
+.deg[aria-pressed=true] span{color:var(--red)}
+.deg[aria-pressed=true]::after{content:"ίσον";margin-left:auto;margin-right:6px;font-size:12px;font-weight:700;color:var(--on);background:var(--red);padding:3px 10px;border-radius:10px}
+.vm{position:absolute;left:-10px;width:calc(100% + 10px);height:0;border-top:3px solid var(--ok);transition:top .12s;opacity:0;pointer-events:none;z-index:2}
 .vm.live{opacity:1}
 .bd{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:5}
 .bd.on{display:block}
@@ -63,7 +61,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{flex:1;padding:12px 0;background:var(--bg);color:var(--ink);border:0;font:inherit;font-size:14px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--gold);color:var(--on);font-weight:700}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
 .chips button{flex:none;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 .btn{width:100%;margin-top:10px;padding:12px;border-radius:6px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 input[type=range]{width:100%;accent-color:var(--gold)}
@@ -72,40 +71,50 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 <body>
 <main>
 <header><h1>Ισοκράτης</h1><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
-<div class="ro">
-  <div class="rt"><b id="vn">—</b><span id="dev">0 μόρια</span><span id="vh">— Hz</span></div>
-  <div class="mt"><div class="t"></div><div class="z"></div><div class="p" id="ptr"></div></div>
-  <div class="note" id="mn">Πάτα έναν φθόγγο για να παίξει το ίσο</div>
+<div class="ctl">
+  <span class="cl">Μόρια</span>
+  <button class="cb" id="dn" aria-label="Χαμηλότερα κατά ένα μόριο">−</button>
+  <output id="sh">0</output>
+  <button class="cb" id="up" aria-label="Ψηλότερα κατά ένα μόριο">+</button>
+  <button class="rs" id="rs">Μηδέν</button>
 </div>
-<div class="lw"><div class="ladder" id="lad" role="group" aria-label="Φθόγγοι"><div class="vm" id="vm"></div></div></div>
+<div class="note" id="md"></div>
+<div class="note" id="mn"></div>
+<div class="lw"><div class="ladder" id="lad" role="group" aria-label="Φθόγγοι"><div class="vm" id="vm"><span id="vl"></span></div></div></div>
 </main>
 
 <div class="bd" id="bd"></div>
 <section class="dr" id="dr" aria-label="Ρυθμίσεις">
-  <h2>Τόνος (ημιτόνια)</h2>
-  <div class="step"><button id="dn" aria-label="Χαμηλότερα">−</button><output id="sh">0</output><button id="up" aria-label="Ψηλότερα">+</button><button class="rs" id="rs">Μηδενισμός</button></div>
-  <p class="note" id="hz"></p>
+  <h2>Ήχοι</h2><div class="chips" id="pre"></div>
+  <p class="note" id="mi"></p>
   <h2>Φωνή</h2><div class="seg" id="reg" role="group" aria-label="Εύρος φωνής"></div>
   <h2>Fade</h2><div class="seg" id="fade" role="group" aria-label="Fade"></div>
   <h2>Ευαισθησία μικροφώνου</h2>
   <input type="range" id="sens" min="1" max="12" step="0.5" value="3">
+  <div class="note" id="lv"></div>
   <button class="btn" id="iso">Απομόνωση ίσου: Ναι</button>
   <button class="btn" id="wl">Να μένει η οθόνη αναμμένη</button>
-  <h2>Προεπιλογές</h2><div class="chips" id="pre"></div>
   <button class="btn" id="cl">Κλείσιμο</button>
 </section>
 
 <script>
 var NAMES=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω','Νη΄'];
-var DEG=[0,12,22,30,42,54,64,72];
-var XD=[-8,0,12,22,30,42,54,64,72,84],XN=['Ζω','Νη','Πα','Βου','Γα','Δι','Κε','Ζω','Νη΄','Πα΄'];
-var BASE=130.81,oct=0,cur=0,shift=0,fadeIdx=1,FADES=[['Γρήγορο',.15],['Μεσαίο',.6],['Αργό',1.5]];
+/* Διαστήματα σε μόρια (72 ανά οκτάβα) από Νη έως Νη΄ */
+var SC={dia:[12,10,8,12,12,10,8],soft:[8,14,8,12,8,14,8],hard:[4,6,20,4,12,6,20],enh:[12,12,6,12,12,6,12]};
+var SCN={dia:'Διατονικό',soft:'Μαλακό χρωματικό',hard:'Σκληρό χρωματικό',enh:'Εναρμόνιο'};
+/* [όνομα, γένος, ίσον (δείκτης φθόγγου: 0=Νη … 6=Ζω)] */
+var MODES=[['Α΄','dia',1],['Β΄ μαλακός','soft',4],['Β΄ σκληρός','hard',1],['Γ΄','enh',3],['Δ΄','dia',4],['Πλ. Α΄','dia',1],['Πλ. Β΄ μαλακός','soft',4],['Πλ. Β΄ σκληρός','hard',1],['Βαρύς εναρμ.','enh',3],['Βαρύς διατ.','dia',6],['Πλ. Δ΄','dia',0]];
+var sc='dia',DEGS=[0,12,22,30,42,54,64,72],modeIdx=0;
+var XN=['Ζω'].concat(NAMES,['Πα΄']);
+var BASE=130.81,oct=0,cur=1,tm=0,fadeIdx=1,FADES=[['Γρήγορο',.15],['Μεσαίο',.6],['Αργό',1.5]];
 var ctx=null,gain=null,oscs=[],playing=false,$=function(i){return document.getElementById(i)};
-function tonic(){return BASE*Math.pow(2,oct)*Math.pow(2,shift/12)}
-function freq(){return tonic()*Math.pow(2,DEG[cur]/72)}
+function tonic(){return BASE*Math.pow(2,oct)*Math.pow(2,tm/72)}
+function freq(){return tonic()*Math.pow(2,DEGS[cur]/72)}
 function ui(){
-  $('sh').textContent=(shift>0?'+':'')+shift;
-  $('hz').textContent='Νη: '+tonic().toFixed(1)+' Hz';
+  $('sh').textContent=(tm>0?'+':'')+tm;
+  var mm=MODES[modeIdx];$('md').textContent='Ήχος '+mm[0]+' · '+SCN[sc]+' · ίσον '+NAMES[cur]+' · Νη '+tonic().toFixed(1)+' Hz';
+  $('mi').textContent=SCN[sc]+': '+SC[sc].join(' – ')+' μόρια';
+  var c=$('pre').children;for(var q=0;q<c.length;q++)c[q].setAttribute('aria-pressed',q===modeIdx);
   var r=$('lad').querySelectorAll('.deg');for(var i=0;i<r.length;i++)r[i].setAttribute('aria-pressed',playing&&i===cur);
   var f=$('fade').children;for(var j=0;j<f.length;j++)f[j].setAttribute('aria-pressed',j===fadeIdx);
   var g=$('reg').children;for(var k=0;k<g.length;k++)g[k].setAttribute('aria-pressed',k===oct);
@@ -127,18 +136,31 @@ function stop(){
   setTimeout(function(){os.forEach(function(o){try{o.stop()}catch(e){}})},t*1000+200);
   playing=false;ui();
 }
+function layout(){
+  var s=SC[sc],D=[0],i;for(i=0;i<7;i++)D.push(D[i]+s[i]);DEGS=D;
+  var u=$('lad').clientHeight/72,rows=$('lad').querySelectorAll('.deg'),gaps=$('lad').querySelectorAll('.gp');
+  for(i=0;i<rows.length;i++){var b=rows[i],g=Math.min(i>0?s[i-1]:99,i<7?s[i]:99),h=Math.max(24,Math.min(44,g*u*.9));
+    b.style.top=((1-D[i]/72)*100)+'%';b.style.height=h+'px';b.style.marginTop=(-h/2)+'px'}
+  for(i=0;i<gaps.length;i++){gaps[i].style.top=((1-(D[i]+D[i+1])/2/72)*100)+'%';gaps[i].textContent=s[i]}
+}
+function setMode(i){modeIdx=i;sc=MODES[i][1];cur=MODES[i][2];layout();if(playing){retune();ui()}else start()}
 function pick(i){if(playing&&cur===i){stop();return}cur=i;if(playing){retune();ui()}else start()}
 NAMES.forEach(function(n,i){
-  var b=document.createElement('button');b.className='deg';b.style.top=((1-DEG[i]/72)*100)+'%';
-  b.innerHTML='<i></i><span>'+n+'</span><small>'+DEG[i]+'</small>';
+  var b=document.createElement('button');b.className='deg';
+  b.innerHTML='<i></i><span>'+n+'</span>';
   b.onclick=function(){pick(i)};$('lad').appendChild(b);
+  if(i<7){var g=document.createElement('div');g.className='gp';$('lad').appendChild(g)}
 });
 FADES.forEach(function(f,i){var b=document.createElement('button');b.textContent=f[0];b.onclick=function(){fadeIdx=i;ui()};$('fade').appendChild(b)});
 ['Χαμηλή','Ψηλή'].forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){oct=i;retune();ui()};$('reg').appendChild(b)});
-[['Πλ. Α΄ – Πα',1,0],['Β΄ – Δι',4,0],['Δ΄ – Νη',0,0],['Πλ. Β΄ – Γα',3,0],['Γ΄ – Γα',3,0]].forEach(function(p){var b=document.createElement('button');b.textContent=p[0];b.onclick=function(){cur=p[1];shift=p[2];if(playing){retune();ui()}else start()};$('pre').appendChild(b)});
-$('up').onclick=function(){if(shift<12)shift++;retune();ui()};
-$('dn').onclick=function(){if(shift>-12)shift--;retune();ui()};
-$('rs').onclick=function(){shift=0;retune();ui()};
+MODES.forEach(function(m,i){var b=document.createElement('button');b.textContent=m[0];b.onclick=function(){setMode(i)};$('pre').appendChild(b)});
+function rep(btn,d){var t=null,iv=null;
+  function step(){tm=Math.max(-72,Math.min(72,tm+d));retune();ui()}
+  function end(){clearTimeout(t);clearInterval(iv)}
+  btn.onpointerdown=function(e){e.preventDefault();step();t=setTimeout(function(){iv=setInterval(step,70)},400)};
+  btn.onpointerup=btn.onpointerleave=btn.onpointercancel=end}
+rep($('up'),1);rep($('dn'),-1);
+$('rs').onclick=function(){tm=0;retune();ui()};
 function dr(o){$('dr').classList.toggle('open',o);$('bd').classList.toggle('on',o)}
 $('gear').onclick=function(){dr(true)};$('bd').onclick=function(){dr(false)};$('cl').onclick=function(){dr(false)};
 
@@ -196,23 +218,19 @@ var sens=3;try{var sv=parseFloat(localStorage.getItem('isoSens'));if(sv)sens=sv}
 $('sens').value=sens;$('sens').oninput=function(){sens=parseFloat(this.value);try{localStorage.setItem('isoSens',sens)}catch(e){}};
 $('iso').onclick=function(){cancelOn=!cancelOn;$('iso').textContent='Απομόνωση ίσου: '+(cancelOn?'Ναι':'Όχι')};
 function show(f){
-  if(f<0){$('vm').classList.remove('live');$('vn').textContent='—';$('vh').textContent='— Hz';$('dev').textContent='0 μόρια';$('ptr').style.left='50%';$('ptr').className='p';return}
+  if(f<0){$('vm').classList.remove('live');return}
   hist.push(f);if(hist.length>5)hist.shift();
   var s=hist.slice().sort(function(a,b){return a-b})[Math.floor(hist.length/2)];
-  var m=72*Math.log(s/tonic())/Math.LN2;
+  var m=72*Math.log(s/tonic())/Math.LN2,XD=[DEGS[6]-72].concat(DEGS,[DEGS[1]+72]);
   var k=0,bd=999;XD.forEach(function(d,i){if(Math.abs(m-d)<bd){bd=Math.abs(m-d);k=i}});
   var dev=m-XD[k],mc=Math.max(-3,Math.min(75,m));
   $('vm').style.top=((1-mc/72)*100)+'%';$('vm').classList.add('live');$('vm').classList.toggle('ok',Math.abs(dev)<=1);
-  $('vn').textContent=XN[k];$('vh').textContent=s.toFixed(1)+' Hz';
-  $('dev').textContent=(dev>0?'+':'')+dev.toFixed(1)+' μόρια';
-  var pos=Math.max(-6,Math.min(6,dev));
-  $('ptr').style.left=(50+pos/6*50)+'%';
-  $('ptr').className='p'+(Math.abs(dev)<=1?' ok':'');
+  $('vl').textContent=XN[k]+' '+(dev>0?'+':'')+dev.toFixed(1)+' · '+s.toFixed(0)+' Hz';
 }
-function tick(){an.getFloatTimeDomainData(buf);for(var z=0;z<buf.length;z++)buf[z]*=sens;var f=detect();$('mn').textContent='Επίπεδο μικροφώνου: '+Math.min(100,Math.round(lastLvl*1500))+'%';if(f<0)hist=[];show(f)}
+function tick(){an.getFloatTimeDomainData(buf);for(var z=0;z<buf.length;z++)buf[z]*=sens;var f=detect();$('lv').textContent='Επίπεδο μικροφώνου: '+Math.min(100,Math.round(lastLvl*1500))+'%';if(f<0)hist=[];show(f)}
 $('mic').onclick=async function(){
   if(stream){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop()});stream=null;
-    try{mctx.close()}catch(e){}mctx=null;hist=[];show(-1);$('mn').textContent='';$('mic').classList.remove('on');$('mic').setAttribute('aria-pressed',false);try{localStorage.removeItem('isoMic')}catch(e){}return}
+    try{mctx.close()}catch(e){}mctx=null;hist=[];show(-1);$('mn').textContent='';$('lv').textContent='';$('mic').classList.remove('on');$('mic').setAttribute('aria-pressed',false);try{localStorage.removeItem('isoMic')}catch(e){}return}
   try{
     var AC0=window.AudioContext||window.webkitAudioContext;mctx=new AC0();if(mctx.resume)mctx.resume();
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}});
@@ -243,7 +261,7 @@ lockMsg('Ναι');
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js')}catch(e){}
 var dip=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;var b=document.createElement('button');b.className='btn';b.textContent='Εγκατάσταση ως εφαρμογή';b.onclick=function(){dip.prompt();b.remove()};$('dr').appendChild(b)});
-ui();
+layout();window.addEventListener('resize',layout);ui();
 </script>
 </body>
 </html>
