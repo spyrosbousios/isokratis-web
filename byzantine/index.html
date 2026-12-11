@@ -2,14 +2,14 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<title>Ισοκράτης</title>
-<meta name="claude:search" content="Ψηφιακός ισοκράτης για βυζαντινή μουσική σε μία οθόνη. Η σκάλα των φθόγγων πατιέται για να παίξει το ίσο, η φωνή από το μικρόφωνο φαίνεται ως γραμμή πάνω στη σκάλα με απόκλιση σε μόρια. Ρυθμίσεις σε συρτάρι, εμφάνιση χειρογράφου με χρυσό και κιννάβαρι.">
+<title>Ψαλτική</title>
+<meta name="claude:search" content="Ψαλτική: ψηφιακός ισοκράτης και αναγνώριση φωνής για βυζαντινή μουσική. Η σκάλα των φθόγγων πατιέται για να παίξει το ίσο, η φωνή από το μικρόφωνο φαίνεται ως γραμμή πάνω στη σκάλα με απόκλιση σε μόρια. Ρυθμίσεις σε συρτάρι, εμφάνιση χειρογράφου με χρυσό και κιννάβαρι.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#24100f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ισοκράτης">
+<meta name="apple-mobile-web-app-title" content="Ψαλτική">
 <link rel="icon" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
@@ -22,14 +22,14 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;overflow:hidden}
 main{height:calc(100dvh - 16px);max-height:100%;max-width:460px;margin:8px auto;padding:10px 14px;border:3px double var(--gold);display:flex;flex-direction:column}
 @media(max-width:490px){main{margin:8px 8px}}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.br{display:flex;align-items:center;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.br{display:flex;align-items:center;gap:6px;min-width:0}
 .em{flex:none}
-h1{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:26px;margin:0;color:var(--red)}
+h1{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:24px;margin:0;color:var(--red)}
 h1::first-letter{color:var(--gold)}
 h2{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:17px;margin:16px 0 6px;color:var(--gold)}
-.hb{display:flex;gap:8px}
-.ib{min-width:44px;height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.hb{display:flex;gap:6px;flex:none}
+.ib{min-width:40px;height:40px;padding:0 9px;border-radius:8px;border:1px solid var(--gold);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .ib.on{background:var(--gold);color:var(--on)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 .ctl{display:flex;align-items:center;gap:8px;margin-top:10px}
@@ -40,7 +40,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 .ctl output{flex:1;text-align:center;font-weight:700;font-size:20px}
 .note{font-size:12px;color:var(--mute);margin:2px 0 0;min-height:16px}
 .lw{flex:1;min-height:0;position:relative;margin-top:4px}
-.ladder{position:absolute;top:24px;bottom:24px;left:40px;right:0;border-left:2px solid var(--gold)}
+.lsc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.ladder{position:relative;margin:24px 0 24px 40px;border-left:2px solid var(--gold)}
+.deg.ex span{opacity:.7}
+.deg.lo span{text-decoration:underline dotted;text-underline-offset:5px}
 .gp{position:absolute;left:-36px;width:28px;text-align:right;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--gold);pointer-events:none}
 #vl{position:absolute;right:84px;bottom:3px;font-size:12px;font-weight:700;color:var(--red);background:var(--bg);padding:0 4px;border-radius:4px;white-space:nowrap}
 .vm.ok #vl{color:var(--ok)}
@@ -75,7 +78,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </head>
 <body>
 <main>
-<header><div class="br"><svg class="em" viewBox="0 0 48 48" width="38" height="38" role="img" aria-label="Σήμα του Βυζαντίου"><g fill="var(--gold)"><rect x="22" y="3" width="4" height="42" rx="1"/><rect x="3" y="22" width="42" height="4" rx="1"/><g font-family="GFS Didot,Georgia,serif" font-size="16" text-anchor="middle" fill="var(--red)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text><g transform="translate(48,0) scale(-1,1)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text></g></g></g></svg><h1>Ισοκράτης</h1></div><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="hlp" aria-label="Οδηγίες χρήσης">?</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
+<header><div class="br"><svg class="em" viewBox="0 0 48 48" width="32" height="32" role="img" aria-label="Σήμα του Βυζαντίου"><g fill="var(--gold)"><rect x="22" y="3" width="4" height="42" rx="1"/><rect x="3" y="22" width="42" height="4" rx="1"/><g font-family="GFS Didot,Georgia,serif" font-size="16" text-anchor="middle" fill="var(--red)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text><g transform="translate(48,0) scale(-1,1)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text></g></g></g></svg><h1>Ψαλτική</h1></div><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="hlp" aria-label="Οδηγίες χρήσης">?</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
 <div class="ctl">
   <span class="cl">Μόρια</span>
   <button class="cb" id="dn" aria-label="Χαμηλότερα κατά ένα μόριο">−</button>
@@ -85,7 +88,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </div>
 <div class="note" id="md"></div>
 <div class="note" id="mn"></div>
-<div class="lw"><div class="ladder" id="lad" role="group" aria-label="Φθόγγοι"><div class="vm" id="vm"><span id="vl"></span></div></div></div>
+<div class="lw"><div class="lsc" id="lsc"><div class="ladder" id="lad" role="group" aria-label="Φθόγγοι"><div class="vm" id="vm"><span id="vl"></span></div></div></div></div>
 </main>
 
 <div class="bd" id="bd"></div>
@@ -107,6 +110,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Το ίσον</h3>
   <ul><li>Πάτα έναν φθόγγο (Νη, Πα, Βου…) στη σκάλα για να παίξει το ίσον. Πάτα τον ίδιο ξανά για να σταματήσει.</li>
   <li>Ο επιλεγμένος φθόγγος γράφει «ίσον». Πατώντας άλλον φθόγγο, το ίσον αλλάζει.</li>
+  <li>Η σκάλα κυλά πάνω και κάτω: υπάρχουν τρεις ακόμα φθόγγοι πάνω από το Νη΄ και τρεις κάτω από το Νη (οι χαμηλότεροι έχουν διακεκομμένη υπογράμμιση). Όλοι πατιούνται για ίσον.</li>
   <li>Οι μικροί αριθμοί ανάμεσα στους φθόγγους είναι τα διαστήματα σε μόρια (72 μόρια ανά οκτάβα).</li></ul>
   <h3>Μόρια (τόνος)</h3>
   <ul><li>Τα κουμπιά − και + πάνω ανεβοκατεβάζουν όλον τον τόνο κατά 1 μόριο. Αν τα κρατήσεις πατημένα, τρέχουν γρήγορα.</li>
@@ -117,6 +121,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Μικρόφωνο</h3>
   <ul><li>Πάτα «Μικρόφωνο», επίτρεψε την πρόσβαση και τραγούδα ένα σταθερό «ααα».</li>
   <li>Η γραμμή πάνω στη σκάλα δείχνει πού είναι η φωνή σου. Η ετικέτα γράφει τον φθόγγο, την απόκλιση σε μόρια και τα Hz. Η γραμμή γίνεται πράσινη όταν είσαι μέσα σε 1 μόριο.</li>
+  <li>Με ανοιχτό μικρόφωνο η σκάλα ακολουθεί αυτόματα τη φωνή σου. Αν την κυλήσεις με το δάχτυλο, η αυτόματη κύλιση σταματά για λίγα δευτερόλεπτα.</li>
   <li>Αν δεν πιάνει, ανέβασε την «Ευαισθησία μικροφώνου» στο ⚙ και πλησίασε το κινητό.</li></ul>
   <h3>Προσοχή: πότε δεν δουλεύει σωστά το μικρόφωνο</h3>
   <ul><li><b>Όταν παίζει νότα (το ίσον) από το ηχείο</b>, το μικρόφωνο ακούει και αυτήν και μπερδεύει τη φωνή σου. Η «Απομόνωση ίσου» βοηθά αλλά δεν είναι τέλεια, ιδίως όταν τραγουδάς τον ίδιο φθόγγο με το ίσον. Χρησιμοποίησε ακουστικά.</li>
@@ -128,24 +133,27 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <button class="btn" id="hc">Κατάλαβα</button>
 </section>
 <script>
-var NAMES=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω','Νη΄'];
+var N7=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω'],KMIN=-3,KMAX=10;
+function kname(k){var n=N7[((k%7)+7)%7];return k>=7?n+'΄':n}
 /* Διαστήματα σε μόρια (72 ανά οκτάβα) από Νη έως Νη΄ */
 var SC={dia:[12,10,8,12,12,10,8],soft:[8,14,8,12,8,14,8],hard:[4,6,20,4,12,6,20],enh:[12,12,6,12,12,6,12]};
 var SCN={dia:'Διατονικό',soft:'Μαλακό χρωματικό',hard:'Σκληρό χρωματικό',enh:'Εναρμόνιο'};
 /* [όνομα, γένος, ίσον (δείκτης φθόγγου: 0=Νη … 6=Ζω)] */
 var MODES=[['Α΄','dia',1],['Β΄ μαλακός','soft',4],['Β΄ σκληρός','hard',1],['Γ΄','enh',3],['Δ΄','dia',4],['Πλ. Α΄','dia',1],['Πλ. Β΄ μαλακός','soft',4],['Πλ. Β΄ σκληρός','hard',1],['Βαρύς εναρμ.','enh',3],['Βαρύς διατ.','dia',6],['Πλ. Δ΄','dia',0]];
-var sc='dia',DEGS=[0,12,22,30,42,54,64,72],modeIdx=0;
-var XN=['Ζω'].concat(NAMES,['Πα΄']);
+var sc='dia',DK=[],modeIdx=0,U=5.5,holdUntil=0,lastAS=0;
+function dk(k){return DK[k-KMIN]}
+function computeDK(){var s=SC[sc],k;DK=[];DK[-KMIN]=0;for(k=1;k<=KMAX;k++)DK[k-KMIN]=DK[k-1-KMIN]+s[(k-1)%7];for(k=-1;k>=KMIN;k--)DK[k-KMIN]=DK[k+1-KMIN]-s[((k%7)+7)%7]}
+computeDK();
 var BASE=130.81,oct=0,cur=1,tm=0,fadeIdx=1,FADES=[['Γρήγορο',.15],['Μεσαίο',.6],['Αργό',1.5]];
 var ctx=null,gain=null,oscs=[],playing=false,$=function(i){return document.getElementById(i)};
 function tonic(){return BASE*Math.pow(2,oct)*Math.pow(2,tm/72)}
-function freq(){return tonic()*Math.pow(2,DEGS[cur]/72)}
+function freq(){return tonic()*Math.pow(2,dk(cur)/72)}
 function ui(){
   $('sh').textContent=(tm>0?'+':'')+tm;
-  var mm=MODES[modeIdx];$('md').textContent='Ήχος '+mm[0]+' · '+SCN[sc]+' · ίσον '+NAMES[cur]+' · Νη '+tonic().toFixed(1)+' Hz';
+  var mm=MODES[modeIdx];$('md').textContent='Ήχος '+mm[0]+' · '+SCN[sc]+' · ίσον '+kname(cur)+' · Νη '+tonic().toFixed(1)+' Hz';
   $('mi').textContent=SCN[sc]+': '+SC[sc].join(' – ')+' μόρια';
   var c=$('pre').children;for(var q=0;q<c.length;q++)c[q].setAttribute('aria-pressed',q===modeIdx);
-  var r=$('lad').querySelectorAll('.deg');for(var i=0;i<r.length;i++)r[i].setAttribute('aria-pressed',playing&&i===cur);
+  var r=$('lad').querySelectorAll('.deg');for(var i=0;i<r.length;i++)r[i].setAttribute('aria-pressed',playing&&+r[i].dataset.k===cur);
   var f=$('fade').children;for(var j=0;j<f.length;j++)f[j].setAttribute('aria-pressed',j===fadeIdx);
   var g=$('reg').children;for(var k=0;k<g.length;k++)g[k].setAttribute('aria-pressed',k===oct);
 }
@@ -166,21 +174,33 @@ function stop(){
   setTimeout(function(){os.forEach(function(o){try{o.stop()}catch(e){}})},t*1000+200);
   playing=false;ui();
 }
-function layout(){
-  var s=SC[sc],D=[0],i;for(i=0;i<7;i++)D.push(D[i]+s[i]);DEGS=D;
-  var u=$('lad').clientHeight/72,rows=$('lad').querySelectorAll('.deg'),gaps=$('lad').querySelectorAll('.gp');
-  for(i=0;i<rows.length;i++){var b=rows[i],g=Math.min(i>0?s[i-1]:99,i<7?s[i]:99),h=Math.max(24,Math.min(44,g*u*.9));
-    b.style.top=((1-D[i]/72)*100)+'%';b.style.height=h+'px';b.style.marginTop=(-h/2)+'px'}
-  for(i=0;i<gaps.length;i++){gaps[i].style.top=((1-(D[i]+D[i+1])/2/72)*100)+'%';gaps[i].textContent=s[i]}
+function layout(realign){
+  computeDK();
+  var box=$('lsc'),vis=box.clientHeight;
+  U=Math.max(5.5,(vis-48)/72);
+  var dmax=dk(KMAX),dmin=dk(KMIN),sA=SC[sc],i,k;
+  $('lad').style.height=((dmax-dmin)*U)+'px';
+  var rows=$('lad').querySelectorAll('.deg'),gaps=$('lad').querySelectorAll('.gp');
+  for(i=0;i<rows.length;i++){k=KMIN+i;
+    var up=k<KMAX?sA[((k%7)+7)%7]:99,dn=k>KMIN?sA[(((k-1)%7)+7)%7]:99,h=Math.max(24,Math.min(44,Math.min(up,dn)*U*.9));
+    rows[i].style.top=((dmax-dk(k))*U)+'px';rows[i].style.height=h+'px';rows[i].style.marginTop=(-h/2)+'px'}
+  for(i=0;i<gaps.length;i++){k=KMIN+i;
+    gaps[i].style.top=((dmax-(dk(k)+dk(k+1))/2)*U)+'px';gaps[i].textContent=sA[((k%7)+7)%7]}
+  if(realign)box.scrollTop=(dmax-72)*U;
 }
-function setMode(i){modeIdx=i;sc=MODES[i][1];cur=MODES[i][2];layout();if(playing){retune();ui()}else start()}
+function setMode(i){modeIdx=i;sc=MODES[i][1];cur=MODES[i][2];layout(true);if(playing){retune();ui()}else start()}
 function pick(i){if(playing&&cur===i){stop();return}cur=i;if(playing){retune();ui()}else start()}
-NAMES.forEach(function(n,i){
-  var b=document.createElement('button');b.className='deg';
-  b.innerHTML='<i></i><span>'+n+'</span>';
-  b.onclick=function(){pick(i)};$('lad').appendChild(b);
-  if(i<7){var g=document.createElement('div');g.className='gp';$('lad').appendChild(g)}
-});
+for(var kk=KMIN;kk<=KMAX;kk++){(function(k){
+  var b=document.createElement('button');b.className='deg'+(k<0?' lo ex':(k>7?' ex':''));b.dataset.k=k;
+  b.innerHTML='<i></i><span>'+kname(k)+'</span>';b.onclick=function(){pick(k)};$('lad').appendChild(b);
+  if(k<KMAX){var g=document.createElement('div');g.className='gp';$('lad').appendChild(g)}
+})(kk)}
+['touchstart','wheel','pointerdown'].forEach(function(ev){$('lsc').addEventListener(ev,function(){holdUntil=performance.now()+3000},{passive:true})});
+function autoScroll(mc){
+  var box=$('lsc'),now=performance.now();if(now<holdUntil||now-lastAS<250)return;
+  var y=24+(dk(KMAX)-mc)*U,top=box.scrollTop,vis=box.clientHeight,mg=Math.min(90,vis*.25);
+  if(y<top+mg||y>top+vis-mg){lastAS=now;box.scrollTo({top:Math.max(0,y-vis/2),behavior:'smooth'})}
+}
 FADES.forEach(function(f,i){var b=document.createElement('button');b.textContent=f[0];b.onclick=function(){fadeIdx=i;ui()};$('fade').appendChild(b)});
 ['Χαμηλή','Ψηλή'].forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){oct=i;retune();ui()};$('reg').appendChild(b)});
 MODES.forEach(function(m,i){var b=document.createElement('button');b.textContent=m[0];b.onclick=function(){setMode(i)};$('pre').appendChild(b)});
@@ -235,7 +255,7 @@ function removeIson(b,sr,f0){
 }
 function detect(){
   var sr=mctx.sampleRate,now=performance.now(),t=tonic();
-  fmin=t*Math.pow(2,-10/72);fmax=t*Math.pow(2,84/72);
+  fmin=t*Math.pow(2,(dk(KMIN)-8)/72);fmax=t*Math.pow(2,(dk(KMAX)+8)/72);
   if(!(cancelOn&&playing)){wasPl=false;leakBase=0;return pitch(buf,sr)}
   var f0=freq();
   if(!wasPl){wasPl=true;leakBase=0;quiet=now+FADES[fadeIdx][1]*3000+500}
@@ -254,11 +274,12 @@ function show(f){
   if(f<0){$('vm').classList.remove('live');return}
   hist.push(f);if(hist.length>5)hist.shift();
   var s=hist.slice().sort(function(a,b){return a-b})[Math.floor(hist.length/2)];
-  var m=72*Math.log(s/tonic())/Math.LN2,XD=[DEGS[6]-72].concat(DEGS,[DEGS[1]+72]);
-  var k=0,bd=999;XD.forEach(function(d,i){if(Math.abs(m-d)<bd){bd=Math.abs(m-d);k=i}});
-  var dev=m-XD[k],mc=Math.max(-3,Math.min(75,m));
-  $('vm').style.top=((1-mc/72)*100)+'%';$('vm').classList.add('live');$('vm').classList.toggle('ok',Math.abs(dev)<=1);
-  $('vl').textContent=XN[k]+' '+(dev>0?'+':'')+dev.toFixed(1)+' · '+s.toFixed(0)+' Hz';
+  var m=72*Math.log(s/tonic())/Math.LN2,k=KMIN,bd=999,kk;
+  for(kk=KMIN;kk<=KMAX;kk++){var dd=Math.abs(m-dk(kk));if(dd<bd){bd=dd;k=kk}}
+  var dev=m-dk(k),dmax=dk(KMAX),mc=Math.max(dk(KMIN)-4,Math.min(dmax+4,m));
+  $('vm').style.top=((dmax-mc)*U)+'px';$('vm').classList.add('live');$('vm').classList.toggle('ok',Math.abs(dev)<=1);
+  $('vl').textContent=kname(k)+' '+(dev>0?'+':'')+dev.toFixed(1)+' · '+s.toFixed(0)+' Hz';
+  autoScroll(mc);
 }
 function tick(){an.getFloatTimeDomainData(buf);for(var z=0;z<buf.length;z++)buf[z]*=sens;var f=detect();$('lv').textContent='Επίπεδο μικροφώνου: '+Math.min(100,Math.round(lastLvl*1500))+'%';if(f<0)hist=[];show(f)}
 $('mic').onclick=async function(){
@@ -294,7 +315,7 @@ lockMsg('Ναι');
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js')}catch(e){}
 var dip=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;var b=document.createElement('button');b.className='btn';b.textContent='Εγκατάσταση ως εφαρμογή';b.onclick=function(){dip.prompt();b.remove()};$('dr').appendChild(b)});
-layout();window.addEventListener('resize',layout);ui();
+layout(true);window.addEventListener('resize',function(){layout(false)});window.addEventListener('load',function(){layout(true)});ui();
 </script>
 </body>
 </html>
