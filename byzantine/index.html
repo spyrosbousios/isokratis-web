@@ -23,6 +23,8 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Man
 main{height:calc(100dvh - 16px);max-height:100%;max-width:460px;margin:8px auto;padding:10px 14px;border:3px double var(--gold);display:flex;flex-direction:column}
 @media(max-width:490px){main{margin:8px 8px}}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.br{display:flex;align-items:center;gap:8px}
+.em{flex:none}
 h1{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:26px;margin:0;color:var(--red)}
 h1::first-letter{color:var(--gold)}
 h2{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:17px;margin:16px 0 6px;color:var(--gold)}
@@ -70,7 +72,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </head>
 <body>
 <main>
-<header><h1>Ισοκράτης</h1><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
+<header><div class="br"><svg class="em" viewBox="0 0 48 48" width="38" height="38" role="img" aria-label="Σήμα του Βυζαντίου"><g fill="var(--gold)"><rect x="22" y="3" width="4" height="42" rx="1"/><rect x="3" y="22" width="42" height="4" rx="1"/><g font-family="GFS Didot,Georgia,serif" font-size="16" text-anchor="middle" fill="var(--red)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text><g transform="translate(48,0) scale(-1,1)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text></g></g></g></svg><h1>Ισοκράτης</h1></div><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
 <div class="ctl">
   <span class="cl">Μόρια</span>
   <button class="cb" id="dn" aria-label="Χαμηλότερα κατά ένα μόριο">−</button>
