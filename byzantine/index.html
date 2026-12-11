@@ -56,6 +56,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 .bd.on{display:block}
 .dr{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:460px;max-height:80dvh;overflow:auto;background:var(--panel);border-top:3px double var(--gold);padding:6px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .2s;z-index:6}
 .dr.open{transform:none}
+.hp h3{font-size:14px;color:var(--gold);margin:14px 0 4px}
+.hp ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.hp li{margin-bottom:4px}
 .step{display:flex;gap:8px;align-items:center}
 .step button{width:52px;height:46px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
 .step output{flex:1;text-align:center;font-weight:700;font-size:18px}
@@ -72,7 +75,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </head>
 <body>
 <main>
-<header><div class="br"><svg class="em" viewBox="0 0 48 48" width="38" height="38" role="img" aria-label="Σήμα του Βυζαντίου"><g fill="var(--gold)"><rect x="22" y="3" width="4" height="42" rx="1"/><rect x="3" y="22" width="42" height="4" rx="1"/><g font-family="GFS Didot,Georgia,serif" font-size="16" text-anchor="middle" fill="var(--red)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text><g transform="translate(48,0) scale(-1,1)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text></g></g></g></svg><h1>Ισοκράτης</h1></div><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
+<header><div class="br"><svg class="em" viewBox="0 0 48 48" width="38" height="38" role="img" aria-label="Σήμα του Βυζαντίου"><g fill="var(--gold)"><rect x="22" y="3" width="4" height="42" rx="1"/><rect x="3" y="22" width="42" height="4" rx="1"/><g font-family="GFS Didot,Georgia,serif" font-size="16" text-anchor="middle" fill="var(--red)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text><g transform="translate(48,0) scale(-1,1)"><text x="12" y="19">Β</text><text x="12" y="41">Β</text></g></g></g></svg><h1>Ισοκράτης</h1></div><div class="hb"><button class="ib" id="mic" aria-pressed="false">Μικρόφωνο</button><button class="ib" id="hlp" aria-label="Οδηγίες χρήσης">?</button><button class="ib" id="gear" aria-label="Ρυθμίσεις">⚙</button></div></header>
 <div class="ctl">
   <span class="cl">Μόρια</span>
   <button class="cb" id="dn" aria-label="Χαμηλότερα κατά ένα μόριο">−</button>
@@ -99,6 +102,31 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <button class="btn" id="cl">Κλείσιμο</button>
 </section>
 
+<section class="dr hp" id="hp" aria-label="Οδηγίες χρήσης">
+  <h2>Οδηγίες χρήσης</h2>
+  <h3>Το ίσον</h3>
+  <ul><li>Πάτα έναν φθόγγο (Νη, Πα, Βου…) στη σκάλα για να παίξει το ίσον. Πάτα τον ίδιο ξανά για να σταματήσει.</li>
+  <li>Ο επιλεγμένος φθόγγος γράφει «ίσον». Πατώντας άλλον φθόγγο, το ίσον αλλάζει.</li>
+  <li>Οι μικροί αριθμοί ανάμεσα στους φθόγγους είναι τα διαστήματα σε μόρια (72 μόρια ανά οκτάβα).</li></ul>
+  <h3>Μόρια (τόνος)</h3>
+  <ul><li>Τα κουμπιά − και + πάνω ανεβοκατεβάζουν όλον τον τόνο κατά 1 μόριο. Αν τα κρατήσεις πατημένα, τρέχουν γρήγορα.</li>
+  <li>Το «Μηδέν» γυρίζει στον αρχικό τόνο.</li></ul>
+  <h3>Ήχοι</h3>
+  <ul><li>Πάτα ⚙ και διάλεξε ήχο από τη λίστα «Ήχοι». Η σκάλα παίρνει τα διαστήματα του ήχου και επιλέγεται το ίσον του.</li>
+  <li>Στο ⚙ ρυθμίζεις και το fade (πόσο αργά μπαίνει και βγαίνει το ίσον) και αν η φωνή είναι «χαμηλή» ή «ψηλή».</li></ul>
+  <h3>Μικρόφωνο</h3>
+  <ul><li>Πάτα «Μικρόφωνο», επίτρεψε την πρόσβαση και τραγούδα ένα σταθερό «ααα».</li>
+  <li>Η γραμμή πάνω στη σκάλα δείχνει πού είναι η φωνή σου. Η ετικέτα γράφει τον φθόγγο, την απόκλιση σε μόρια και τα Hz. Η γραμμή γίνεται πράσινη όταν είσαι μέσα σε 1 μόριο.</li>
+  <li>Αν δεν πιάνει, ανέβασε την «Ευαισθησία μικροφώνου» στο ⚙ και πλησίασε το κινητό.</li></ul>
+  <h3>Προσοχή: πότε δεν δουλεύει σωστά το μικρόφωνο</h3>
+  <ul><li><b>Όταν παίζει νότα (το ίσον) από το ηχείο</b>, το μικρόφωνο ακούει και αυτήν και μπερδεύει τη φωνή σου. Η «Απομόνωση ίσου» βοηθά αλλά δεν είναι τέλεια, ιδίως όταν τραγουδάς τον ίδιο φθόγγο με το ίσον. Χρησιμοποίησε ακουστικά.</li>
+  <li><b>Όταν υπάρχει θόρυβος</b> (κόσμος, μουσική, ανεμιστήρας) η αναγνώριση πηδάει ή δείχνει λάθος φθόγγο. Δοκίμασε σε ήσυχο χώρο.</li>
+  <li>Οι κλίμακες και τα ίσα των ήχων είναι ενδεικτικά και μπορεί να διαφέρουν από τη δική σου παράδοση.</li></ul>
+  <h3>Εγκατάσταση</h3>
+  <ul><li>Στον Chrome: μενού ⋮ → «Εγκατάσταση εφαρμογής» (ή «Προσθήκη στην αρχική οθόνη»). Μετά ανοίγει σε πλήρη οθόνη και δουλεύει και χωρίς σύνδεση.</li>
+  <li>Η οθόνη μένει αναμμένη όσο η εφαρμογή είναι ανοιχτή.</li></ul>
+  <button class="btn" id="hc">Κατάλαβα</button>
+</section>
 <script>
 var NAMES=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω','Νη΄'];
 /* Διαστήματα σε μόρια (72 ανά οκτάβα) από Νη έως Νη΄ */
@@ -163,7 +191,10 @@ function rep(btn,d){var t=null,iv=null;
   btn.onpointerup=btn.onpointerleave=btn.onpointercancel=end}
 rep($('up'),1);rep($('dn'),-1);
 $('rs').onclick=function(){tm=0;retune();ui()};
-function dr(o){$('dr').classList.toggle('open',o);$('bd').classList.toggle('on',o)}
+function dr(o){$('dr').classList.toggle('open',o);$('bd').classList.toggle('on',o);if(!o)$('hp').classList.remove('open')}
+function hp(){$('hp').classList.add('open');$('bd').classList.add('on');try{localStorage.setItem('isoHelp','1')}catch(e){}}
+$('hlp').onclick=hp;$('hc').onclick=function(){dr(false)};
+try{if(!localStorage.getItem('isoHelp'))setTimeout(hp,400)}catch(e){}
 $('gear').onclick=function(){dr(true)};$('bd').onclick=function(){dr(false)};$('cl').onclick=function(){dr(false)};
 
 /* Μικρόφωνο: αυτοσυσχέτιση σε περιορισμένο εύρος, μόνο τοπικά */
