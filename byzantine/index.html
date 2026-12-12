@@ -96,8 +96,9 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <p class="note" id="mi"></p>
   <h2>Φωνή</h2><div class="seg" id="reg" role="group" aria-label="Εύρος φωνής"></div>
   <h2>Fade</h2><div class="seg" id="fade" role="group" aria-label="Fade"></div>
-  <h2>Ευαισθησία μικροφώνου</h2>
-  <input type="range" id="sens" min="1" max="12" step="0.5" value="3">
+  <h2>Ευαισθησία μικροφώνου <span id="sv" style="font-family:Manrope,system-ui,sans-serif;font-size:13px;color:var(--mute)"></span></h2>
+  <input type="range" id="sens" min="0" max="100" step="1" value="48" aria-label="Ευαισθησία μικροφώνου: αριστερά πιο χαμηλή, δεξιά πιο υψηλή">
+  <p class="note">Αριστερά: αγνοεί τους ήχους χαμηλής έντασης και τον θόρυβο. Δεξιά: πιάνει και πολύ σιγανή φωνή.</p>
   <div class="note" id="lv"></div>
   <button class="btn" id="thi">Φθόγγοι πάνω από το Νη΄: Ναι</button>
   <button class="btn" id="tlo">Φθόγγοι κάτω από το Νη: Ναι</button>
@@ -123,7 +124,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Μικρόφωνο</h3>
   <ul><li>Πάτα «Μικρόφωνο», επίτρεψε την πρόσβαση και τραγούδα ένα σταθερό «ααα».</li>
   <li>Η γραμμή πάνω στη σκάλα δείχνει πού είναι η φωνή σου. Η ετικέτα γράφει τον φθόγγο, την απόκλιση σε μόρια και τα Hz. Η γραμμή γίνεται πράσινη όταν είσαι μέσα σε 1 μόριο.</li>
-  <li>Αν δεν πιάνει, ανέβασε την «Ευαισθησία μικροφώνου» στο ⚙ και πλησίασε το κινητό.</li></ul>
+  <li>Αν δεν πιάνει τη φωνή σου, ανέβασε την «Ευαισθησία μικροφώνου» στο ⚙ (δεξιά) και πλησίασε το κινητό. Αν πιάνει θόρυβο ή τον ήχο του ίσου, κατέβασέ την (αριστερά).</li></ul>
   <h3>Προσοχή: πότε δεν δουλεύει σωστά το μικρόφωνο</h3>
   <ul><li><b>Όταν παίζει νότα (το ίσον) από το ηχείο</b>, το μικρόφωνο ακούει και αυτήν και μπερδεύει τη φωνή σου. Η «Απομόνωση ίσου» βοηθά αλλά δεν είναι τέλεια, ιδίως όταν τραγουδάς τον ίδιο φθόγγο με το ίσον. Χρησιμοποίησε ακουστικά.</li>
   <li><b>Όταν υπάρχει θόρυβος</b> (κόσμος, μουσική, ανεμιστήρας) η αναγνώριση πηδάει ή δείχνει λάθος φθόγγο. Δοκίμασε σε ήσυχο χώρο.</li>
@@ -273,8 +274,12 @@ function detect(){
   if(f<0&&!settle&&amp1>1.7*leakBase&&amp1>.004)f=pitch(orig,sr);
   return f;
 }
-var sens=3;try{var sv=parseFloat(localStorage.getItem('isoSens'));if(sv)sens=sv}catch(e){}
-$('sens').value=sens;$('sens').oninput=function(){sens=parseFloat(this.value);try{localStorage.setItem('isoSens',sens)}catch(e){}};
+var SMIN=.1,SMAX=12,sens=1;
+try{var sv=parseFloat(localStorage.getItem('isoSens'));if(sv>0)sens=Math.max(SMIN,Math.min(SMAX,sv))}catch(e){}
+function sensPos(v){return Math.round(100*Math.log(v/SMIN)/Math.log(SMAX/SMIN))}
+function sensShow(){$('sv').textContent='(×'+sens.toFixed(sens<1?2:1)+(Math.abs(sens-1)<.02?' · προεπιλογή':'')+')'}
+$('sens').value=sensPos(sens);sensShow();
+$('sens').oninput=function(){sens=SMIN*Math.pow(SMAX/SMIN,parseFloat(this.value)/100);try{localStorage.setItem('isoSens',sens)}catch(e){}sensShow()};
 $('iso').onclick=function(){cancelOn=!cancelOn;$('iso').textContent='Απομόνωση ίσου: '+(cancelOn?'Ναι':'Όχι')};
 function show(f){
   if(f<0){$('vm').classList.remove('live');return}
