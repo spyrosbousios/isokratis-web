@@ -6,7 +6,8 @@
 <meta name="claude:search" content="Ψαλτική: ψηφιακός ισοκράτης και αναγνώριση φωνής για βυζαντινή μουσική. Η σκάλα των φθόγγων πατιέται για να παίξει το ίσο, η φωνή από το μικρόφωνο φαίνεται ως γραμμή πάνω στη σκάλα με απόκλιση σε μόρια. Ρυθμίσεις σε συρτάρι, εμφάνιση χειρογράφου με χρυσό και κιννάβαρι.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest?v=2">
-<meta name="theme-color" content="#24100f">
+<meta name="theme-color" content="#33332f" id="tc">
+<script>try{if(localStorage.getItem('isoTheme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ψαλτική">
@@ -14,15 +15,13 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=2">
 <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#24100f;--panel:#331a18;--ink:#f3e7cf;--mute:#b9a78c;--gold:#d9a93f;--red:#e0654b;--line:#5a352e;--ok:#8fcf8a;--on:#24100f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1e4c8;--panel:#fbf1da;--ink:#2b1512;--mute:#6f5a45;--gold:#8f5e0a;--red:#a3281c;--line:#d3bd8f;--ok:#2f7a33;--on:#fbf1da}}
-:root[data-theme="light"]{--bg:#f1e4c8;--panel:#fbf1da;--ink:#2b1512;--mute:#6f5a45;--gold:#8f5e0a;--red:#a3281c;--line:#d3bd8f;--ok:#2f7a33;--on:#fbf1da}
+:root{--bg:#efd7a0;--panel:#f7e8c6;--ink:#2a1a0c;--mute:#6b4f2f;--gold:#7a4a12;--red:#9b2a1a;--line:#b88c55;--ok:#2f6b2f;--on:#f7e8c6;--paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .2 0 0 0 0 .07 .7 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .009' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .3 0 0 0 0 .08 1.1 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 30%,#f6e6bf 0%,#efd7a0 50%,#dba865 100%);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#24100f;--panel:#331a18;--ink:#f3e7cf;--mute:#b9a78c;--gold:#d9a93f;--red:#e0654b;--line:#5a352e;--ok:#8fcf8a;--on:#24100f;--paper:#24100f}
 *{box-sizing:border-box}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;overflow:hidden}
-main{height:calc(100dvh - 16px);max-height:100%;max-width:460px;margin:8px auto;padding:10px 14px;border:3px double var(--gold);display:flex;flex-direction:column}
-@media(max-width:490px){main{margin:8px 8px}}
-header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+body{margin:0;height:100%;background:var(--paper);background-color:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;overflow:hidden}
+main{height:100dvh;max-width:460px;margin:0 auto;padding:0 14px 10px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 -14px;padding:8px 14px;background:#33332f;box-shadow:0 2px 6px rgba(0,0,0,.35);--gold:#e8c77d;--red:#f29a7e;--ink:#f6ead0;--on:#2b2b2b}
 @media(max-width:380px){h1{font-size:20px!important}.ib{padding:0 7px!important;font-size:13px!important}.em{width:26px;height:26px}.hb{gap:4px!important}}
 .br{display:flex;align-items:center;gap:6px;min-width:0}
 .em{flex:none}
@@ -46,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 .deg.ex span{opacity:.7}
 .deg.lo span{text-decoration:underline dotted;text-underline-offset:5px}
 .gp{position:absolute;left:-36px;width:28px;text-align:right;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--gold);pointer-events:none}
-#vl{position:absolute;right:84px;bottom:3px;font-size:12px;font-weight:700;color:var(--red);background:var(--bg);padding:0 4px;border-radius:4px;white-space:nowrap}
+#vl{position:absolute;right:84px;bottom:3px;font-size:12px;font-weight:700;color:var(--red);background:var(--panel);padding:0 4px;border-radius:4px;white-space:nowrap}
 .vm.ok #vl{color:var(--ok)}
 .deg{position:absolute;left:0;width:100%;height:44px;margin-top:-22px;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0;text-align:left}
 .deg i{width:18px;height:2px;background:var(--gold);margin-left:-10px;flex:none}
@@ -101,6 +100,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h2>Ευαισθησία μικροφώνου</h2>
   <input type="range" id="sens" min="1" max="12" step="0.5" value="3">
   <div class="note" id="lv"></div>
+  <button class="btn" id="nt">Νυχτερινή λειτουργία: Όχι</button>
   <button class="btn" id="iso">Απομόνωση ίσου: Ναι</button>
   <button class="btn" id="wl">Να μένει η οθόνη αναμμένη</button>
   <button class="btn" id="cl">Κλείσιμο</button>
@@ -111,7 +111,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Το ίσον</h3>
   <ul><li>Πάτα έναν φθόγγο (Νη, Πα, Βου…) στη σκάλα για να παίξει το ίσον. Πάτα τον ίδιο ξανά για να σταματήσει.</li>
   <li>Ο επιλεγμένος φθόγγος γράφει «ίσον». Πατώντας άλλον φθόγγο, το ίσον αλλάζει.</li>
-  <li>Η σκάλα έχει και τρεις φθόγγους πάνω από το Νη΄ και τρεις κάτω από το Νη (οι χαμηλότεροι έχουν διακεκομμένη υπογράμμιση). Χωράνε όλοι στην οθόνη και πατιούνται για ίσον.</li>
+  <li>Η σκάλα έχει και τρεις φθόγγους κάτω από το Νη (με διακεκομμένη υπογράμμιση). Χωράνε όλοι στην οθόνη και πατιούνται για ίσον.</li>
   <li>Οι μικροί αριθμοί ανάμεσα στους φθόγγους είναι τα διαστήματα σε μόρια (72 μόρια ανά οκτάβα).</li></ul>
   <h3>Μόρια (τόνος)</h3>
   <ul><li>Τα κουμπιά − και + πάνω ανεβοκατεβάζουν όλον τον τόνο κατά 1 μόριο. Αν τα κρατήσεις πατημένα, τρέχουν γρήγορα.</li>
@@ -133,7 +133,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <button class="btn" id="hc">Κατάλαβα</button>
 </section>
 <script>
-var N7=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω'],KMIN=-3,KMAX=10;
+var N7=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω'],KMIN=-3,KMAX=7;
 function kname(k){var n=N7[((k%7)+7)%7];return k>=7?n+'΄':n}
 /* Διαστήματα σε μόρια (72 ανά οκτάβα) από Νη έως Νη΄ */
 var SC={dia:[12,10,8,12,12,10,8],soft:[8,14,8,12,8,14,8],hard:[4,6,20,4,12,6,20],enh:[12,12,6,12,12,6,12]};
@@ -191,7 +191,7 @@ function layout(realign){
 function setMode(i){modeIdx=i;sc=MODES[i][1];cur=MODES[i][2];layout(true);if(playing){retune();ui()}else start()}
 function pick(i){if(playing&&cur===i){stop();return}cur=i;if(playing){retune();ui()}else start()}
 for(var kk=KMIN;kk<=KMAX;kk++){(function(k){
-  var b=document.createElement('button');b.className='deg'+(k<0?' lo ex':(k>7?' ex':''));b.dataset.k=k;
+  var b=document.createElement('button');b.className='deg'+(k<0?' lo ex':'');b.dataset.k=k;
   b.innerHTML='<i></i><span>'+kname(k)+'</span>';b.onclick=function(){pick(k)};$('lad').appendChild(b);
   if(k<KMAX){var g=document.createElement('div');g.className='gp';$('lad').appendChild(g)}
 })(kk)}
@@ -294,6 +294,9 @@ $('mic').onclick=async function(){
     $('mic').classList.add('on');$('mic').setAttribute('aria-pressed',true);try{localStorage.setItem('isoMic','1')}catch(e){}
   }catch(e){stream=null;$('mn').textContent=(!window.isSecureContext||!navigator.mediaDevices)?'Το μικρόφωνο δουλεύει μόνο από σύνδεσμο https://, όχι από αρχείο στο κινητό.':(e&&e.name==='NotAllowedError'?'Δεν δόθηκε άδεια. Επίτρεψε το μικρόφωνο για αυτή τη σελίδα στις ρυθμίσεις του browser.':'Δεν βρέθηκε μικρόφωνο ή το χρησιμοποιεί άλλη εφαρμογή.')}
 };
+function themeUI(){var d=document.documentElement.getAttribute('data-theme')==='dark';$('nt').textContent='Νυχτερινή λειτουργία: '+(d?'Ναι':'Όχι');$('tc').setAttribute('content',d?'#1a0b0a':'#33332f')}
+$('nt').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('isoTheme',d?'light':'dark')}catch(e){}themeUI()};
+themeUI();
 var lock=null,wantAwake=true,busy=false,micTried=false;
 function lockMsg(t){$('wl').textContent='Να μένει η οθόνη αναμμένη: '+t}
 async function acquire(){
