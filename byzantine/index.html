@@ -23,6 +23,7 @@ body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Man
 main{height:calc(100dvh - 16px);max-height:100%;max-width:460px;margin:8px auto;padding:10px 14px;border:3px double var(--gold);display:flex;flex-direction:column}
 @media(max-width:490px){main{margin:8px 8px}}
 header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+@media(max-width:380px){h1{font-size:20px!important}.ib{padding:0 7px!important;font-size:13px!important}.em{width:26px;height:26px}.hb{gap:4px!important}}
 .br{display:flex;align-items:center;gap:6px;min-width:0}
 .em{flex:none}
 h1{font-family:'GFS Didot',Georgia,serif;font-weight:400;font-size:24px;margin:0;color:var(--red)}
@@ -40,8 +41,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 .ctl output{flex:1;text-align:center;font-weight:700;font-size:20px}
 .note{font-size:12px;color:var(--mute);margin:2px 0 0;min-height:16px}
 .lw{flex:1;min-height:0;position:relative;margin-top:4px}
-.lsc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.ladder{position:relative;margin:24px 0 24px 40px;border-left:2px solid var(--gold)}
+.lsc{position:absolute;inset:0;overflow:hidden}
+.ladder{position:relative;margin:12px 0 12px 40px;border-left:2px solid var(--gold)}
 .deg.ex span{opacity:.7}
 .deg.lo span{text-decoration:underline dotted;text-underline-offset:5px}
 .gp{position:absolute;left:-36px;width:28px;text-align:right;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--gold);pointer-events:none}
@@ -49,7 +50,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ok);outline-off
 .vm.ok #vl{color:var(--ok)}
 .deg{position:absolute;left:0;width:100%;height:44px;margin-top:-22px;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0;text-align:left}
 .deg i{width:18px;height:2px;background:var(--gold);margin-left:-10px;flex:none}
-.deg span{font-family:'GFS Didot',Georgia,serif;font-size:24px;min-width:44px}
+.deg span{font-family:'GFS Didot',Georgia,serif;font-size:var(--fs,24px);line-height:1;min-width:44px}
 .deg[aria-pressed=true]{background:linear-gradient(90deg,transparent,var(--panel))}
 .deg[aria-pressed=true] span{color:var(--red)}
 .deg[aria-pressed=true]::after{content:"ίσον";margin-left:auto;margin-right:6px;font-size:12px;font-weight:700;color:var(--on);background:var(--red);padding:3px 10px;border-radius:10px}
@@ -110,7 +111,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Το ίσον</h3>
   <ul><li>Πάτα έναν φθόγγο (Νη, Πα, Βου…) στη σκάλα για να παίξει το ίσον. Πάτα τον ίδιο ξανά για να σταματήσει.</li>
   <li>Ο επιλεγμένος φθόγγος γράφει «ίσον». Πατώντας άλλον φθόγγο, το ίσον αλλάζει.</li>
-  <li>Η σκάλα κυλά πάνω και κάτω: υπάρχουν τρεις ακόμα φθόγγοι πάνω από το Νη΄ και τρεις κάτω από το Νη (οι χαμηλότεροι έχουν διακεκομμένη υπογράμμιση). Όλοι πατιούνται για ίσον.</li>
+  <li>Η σκάλα έχει και τρεις φθόγγους πάνω από το Νη΄ και τρεις κάτω από το Νη (οι χαμηλότεροι έχουν διακεκομμένη υπογράμμιση). Χωράνε όλοι στην οθόνη και πατιούνται για ίσον.</li>
   <li>Οι μικροί αριθμοί ανάμεσα στους φθόγγους είναι τα διαστήματα σε μόρια (72 μόρια ανά οκτάβα).</li></ul>
   <h3>Μόρια (τόνος)</h3>
   <ul><li>Τα κουμπιά − και + πάνω ανεβοκατεβάζουν όλον τον τόνο κατά 1 μόριο. Αν τα κρατήσεις πατημένα, τρέχουν γρήγορα.</li>
@@ -121,7 +122,6 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Μικρόφωνο</h3>
   <ul><li>Πάτα «Μικρόφωνο», επίτρεψε την πρόσβαση και τραγούδα ένα σταθερό «ααα».</li>
   <li>Η γραμμή πάνω στη σκάλα δείχνει πού είναι η φωνή σου. Η ετικέτα γράφει τον φθόγγο, την απόκλιση σε μόρια και τα Hz. Η γραμμή γίνεται πράσινη όταν είσαι μέσα σε 1 μόριο.</li>
-  <li>Με ανοιχτό μικρόφωνο η σκάλα ακολουθεί αυτόματα τη φωνή σου. Αν την κυλήσεις με το δάχτυλο, η αυτόματη κύλιση σταματά για λίγα δευτερόλεπτα.</li>
   <li>Αν δεν πιάνει, ανέβασε την «Ευαισθησία μικροφώνου» στο ⚙ και πλησίασε το κινητό.</li></ul>
   <h3>Προσοχή: πότε δεν δουλεύει σωστά το μικρόφωνο</h3>
   <ul><li><b>Όταν παίζει νότα (το ίσον) από το ηχείο</b>, το μικρόφωνο ακούει και αυτήν και μπερδεύει τη φωνή σου. Η «Απομόνωση ίσου» βοηθά αλλά δεν είναι τέλεια, ιδίως όταν τραγουδάς τον ίδιο φθόγγο με το ίσον. Χρησιμοποίησε ακουστικά.</li>
@@ -176,17 +176,17 @@ function stop(){
 }
 function layout(realign){
   computeDK();
-  var box=$('lsc'),vis=box.clientHeight;
-  U=Math.max(5.5,(vis-48)/72);
-  var dmax=dk(KMAX),dmin=dk(KMIN),sA=SC[sc],i,k;
-  $('lad').style.height=((dmax-dmin)*U)+'px';
+  var box=$('lsc'),vis=box.clientHeight,dmax=dk(KMAX),dmin=dk(KMIN),span=dmax-dmin,sA=SC[sc],i,k;
+  U=Math.max(2,(vis-24)/span);
+  var mg=99;for(i=0;i<7;i++)mg=Math.min(mg,sA[i]);
+  $('lad').style.setProperty('--fs',Math.max(15,Math.min(24,mg*U*1.15))+'px');
+  $('lad').style.height=(span*U)+'px';
   var rows=$('lad').querySelectorAll('.deg'),gaps=$('lad').querySelectorAll('.gp');
   for(i=0;i<rows.length;i++){k=KMIN+i;
-    var up=k<KMAX?sA[((k%7)+7)%7]:99,dn=k>KMIN?sA[(((k-1)%7)+7)%7]:99,h=Math.max(24,Math.min(44,Math.min(up,dn)*U*.9));
+    var up=k<KMAX?sA[((k%7)+7)%7]:99,dn=k>KMIN?sA[(((k-1)%7)+7)%7]:99,h=Math.max(12,Math.min(44,Math.min(up,dn)*U*.95));
     rows[i].style.top=((dmax-dk(k))*U)+'px';rows[i].style.height=h+'px';rows[i].style.marginTop=(-h/2)+'px'}
   for(i=0;i<gaps.length;i++){k=KMIN+i;
     gaps[i].style.top=((dmax-(dk(k)+dk(k+1))/2)*U)+'px';gaps[i].textContent=sA[((k%7)+7)%7]}
-  if(realign)box.scrollTop=(dmax-72)*U;
 }
 function setMode(i){modeIdx=i;sc=MODES[i][1];cur=MODES[i][2];layout(true);if(playing){retune();ui()}else start()}
 function pick(i){if(playing&&cur===i){stop();return}cur=i;if(playing){retune();ui()}else start()}
@@ -196,7 +196,7 @@ for(var kk=KMIN;kk<=KMAX;kk++){(function(k){
   if(k<KMAX){var g=document.createElement('div');g.className='gp';$('lad').appendChild(g)}
 })(kk)}
 ['touchstart','wheel','pointerdown'].forEach(function(ev){$('lsc').addEventListener(ev,function(){holdUntil=performance.now()+3000},{passive:true})});
-function autoScroll(mc){
+function autoScroll(mc){return;
   var box=$('lsc'),now=performance.now();if(now<holdUntil||now-lastAS<250)return;
   var y=24+(dk(KMAX)-mc)*U,top=box.scrollTop,vis=box.clientHeight,mg=Math.min(90,vis*.25);
   if(y<top+mg||y>top+vis-mg){lastAS=now;box.scrollTo({top:Math.max(0,y-vis/2),behavior:'smooth'})}
@@ -315,7 +315,7 @@ lockMsg('Ναι');
 try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js')}catch(e){}
 var dip=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e;var b=document.createElement('button');b.className='btn';b.textContent='Εγκατάσταση ως εφαρμογή';b.onclick=function(){dip.prompt();b.remove()};$('dr').appendChild(b)});
-layout(true);window.addEventListener('resize',function(){layout(false)});window.addEventListener('load',function(){layout(true)});ui();
+layout(true);window.addEventListener('resize',function(){layout(false)});try{new ResizeObserver(function(){layout(false)}).observe($('lsc'))}catch(e){}window.addEventListener('load',function(){layout(true)});ui();
 </script>
 </body>
 </html>
