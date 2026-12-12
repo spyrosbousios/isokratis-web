@@ -99,6 +99,8 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h2>Ευαισθησία μικροφώνου</h2>
   <input type="range" id="sens" min="1" max="12" step="0.5" value="3">
   <div class="note" id="lv"></div>
+  <button class="btn" id="thi">Φθόγγοι πάνω από το Νη΄: Ναι</button>
+  <button class="btn" id="tlo">Φθόγγοι κάτω από το Νη: Ναι</button>
   <button class="btn" id="nt">Νυχτερινή λειτουργία: Όχι</button>
   <button class="btn" id="iso">Απομόνωση ίσου: Ναι</button>
   <button class="btn" id="wl">Να μένει η οθόνη αναμμένη</button>
@@ -110,7 +112,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <h3>Το ίσον</h3>
   <ul><li>Πάτα έναν φθόγγο (Νη, Πα, Βου…) στη σκάλα για να παίξει το ίσον. Πάτα τον ίδιο ξανά για να σταματήσει.</li>
   <li>Ο επιλεγμένος φθόγγος γράφει «ίσον». Πατώντας άλλον φθόγγο, το ίσον αλλάζει.</li>
-  <li>Η σκάλα έχει και τρεις φθόγγους πάνω από το Νη΄ (με τόνο ΄ στο όνομα) και τρεις κάτω από το Νη (με διακεκομμένη υπογράμμιση). Χωράνε όλοι στην οθόνη και πατιούνται για ίσον.</li>
+  <li>Η σκάλα έχει και τρεις φθόγγους πάνω από το Νη΄ (με τόνο ΄ στο όνομα) και τρεις κάτω από το Νη (με διακεκομμένη υπογράμμιση). Χωράνε όλοι στην οθόνη και πατιούνται για ίσον. Αν δεν τους χρειάζεσαι, κρύψε τους από το ⚙ και οι υπόλοιποι φθόγγοι μεγαλώνουν.</li>
   <li>Οι μικροί αριθμοί ανάμεσα στους φθόγγους είναι τα διαστήματα σε μόρια (72 μόρια ανά οκτάβα).</li></ul>
   <h3>Μόρια (τόνος)</h3>
   <ul><li>Τα κουμπιά − και + πάνω ανεβοκατεβάζουν όλον τον τόνο κατά 1 μόριο. Αν τα κρατήσεις πατημένα, τρέχουν γρήγορα.</li>
@@ -133,6 +135,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 </section>
 <script>
 var N7=['Νη','Πα','Βου','Γα','Δι','Κε','Ζω'],KMIN=-3,KMAX=10;
+var LO=KMIN,HI=KMAX;try{if(localStorage.getItem('isoLo')==='0')LO=0;if(localStorage.getItem('isoHi')==='0')HI=7}catch(e){}
 function kname(k){var n=N7[((k%7)+7)%7];return k>=7?n+'΄':n}
 /* Διαστήματα σε μόρια (72 ανά οκτάβα) από Νη έως Νη΄ */
 var SC={dia:[12,10,8,12,12,10,8],soft:[8,14,8,12,8,14,8],hard:[4,6,20,4,12,6,20],enh:[12,12,6,12,12,6,12]};
@@ -175,16 +178,20 @@ function stop(){
 }
 function layout(realign){
   computeDK();
-  var box=$('lsc'),vis=box.clientHeight,dmax=dk(KMAX),dmin=dk(KMIN),span=dmax-dmin,sA=SC[sc],i,k;
+  var box=$('lsc'),vis=box.clientHeight,dmax=dk(HI),dmin=dk(LO),span=dmax-dmin,sA=SC[sc],i,k;
   U=Math.max(2,(vis-20)/span);
   var mg=99;for(i=0;i<7;i++)mg=Math.min(mg,sA[i]);
   $('lad').style.setProperty('--fs',Math.max(15,Math.min(24,mg*U*1.15))+'px');
   $('lad').style.height=(span*U)+'px';
   var rows=$('lad').querySelectorAll('.deg'),gaps=$('lad').querySelectorAll('.gp');
   for(i=0;i<rows.length;i++){k=KMIN+i;
-    var up=k<KMAX?sA[((k%7)+7)%7]:99,dn=k>KMIN?sA[(((k-1)%7)+7)%7]:99,h=Math.max(12,Math.min(44,Math.min(up,dn)*U*.95));
+    if(k<LO||k>HI){rows[i].style.display='none';continue}
+    rows[i].style.display='';
+    var up=k<HI?sA[((k%7)+7)%7]:99,dn=k>LO?sA[(((k-1)%7)+7)%7]:99,h=Math.max(12,Math.min(44,Math.min(up,dn)*U*.95));
     rows[i].style.top=((dmax-dk(k))*U)+'px';rows[i].style.height=h+'px';rows[i].style.marginTop=(-h/2)+'px'}
   for(i=0;i<gaps.length;i++){k=KMIN+i;
+    if(k<LO||k+1>HI){gaps[i].style.display='none';continue}
+    gaps[i].style.display='';
     gaps[i].style.top=((dmax-(dk(k)+dk(k+1))/2)*U)+'px';gaps[i].textContent=sA[((k%7)+7)%7]}
 }
 function setMode(i){modeIdx=i;sc=MODES[i][1];cur=MODES[i][2];layout(true);if(playing){retune();ui()}else start()}
@@ -254,7 +261,7 @@ function removeIson(b,sr,f0){
 }
 function detect(){
   var sr=mctx.sampleRate,now=performance.now(),t=tonic();
-  fmin=t*Math.pow(2,(dk(KMIN)-8)/72);fmax=t*Math.pow(2,(dk(KMAX)+8)/72);
+  fmin=t*Math.pow(2,(dk(LO)-8)/72);fmax=t*Math.pow(2,(dk(HI)+8)/72);
   if(!(cancelOn&&playing)){wasPl=false;leakBase=0;return pitch(buf,sr)}
   var f0=freq();
   if(!wasPl){wasPl=true;leakBase=0;quiet=now+FADES[fadeIdx][1]*3000+500}
@@ -273,9 +280,9 @@ function show(f){
   if(f<0){$('vm').classList.remove('live');return}
   hist.push(f);if(hist.length>5)hist.shift();
   var s=hist.slice().sort(function(a,b){return a-b})[Math.floor(hist.length/2)];
-  var m=72*Math.log(s/tonic())/Math.LN2,k=KMIN,bd=999,kk;
-  for(kk=KMIN;kk<=KMAX;kk++){var dd=Math.abs(m-dk(kk));if(dd<bd){bd=dd;k=kk}}
-  var dev=m-dk(k),dmax=dk(KMAX),mc=Math.max(dk(KMIN)-4,Math.min(dmax+4,m));
+  var m=72*Math.log(s/tonic())/Math.LN2,k=LO,bd=999,kk;
+  for(kk=LO;kk<=HI;kk++){var dd=Math.abs(m-dk(kk));if(dd<bd){bd=dd;k=kk}}
+  var dev=m-dk(k),dmax=dk(HI),mc=Math.max(dk(LO)-4,Math.min(dmax+4,m));
   $('vm').style.top=((dmax-mc)*U)+'px';$('vm').classList.add('live');$('vm').classList.toggle('ok',Math.abs(dev)<=1);
   $('vl').textContent=kname(k)+' '+(dev>0?'+':'')+dev.toFixed(1)+' · '+s.toFixed(0)+' Hz';
   autoScroll(mc);
@@ -293,6 +300,15 @@ $('mic').onclick=async function(){
     $('mic').classList.add('on');$('mic').setAttribute('aria-pressed',true);try{localStorage.setItem('isoMic','1')}catch(e){}
   }catch(e){stream=null;$('mn').textContent=(!window.isSecureContext||!navigator.mediaDevices)?'Το μικρόφωνο δουλεύει μόνο από σύνδεσμο https://, όχι από αρχείο στο κινητό.':(e&&e.name==='NotAllowedError'?'Δεν δόθηκε άδεια. Επίτρεψε το μικρόφωνο για αυτή τη σελίδα στις ρυθμίσεις του browser.':'Δεν βρέθηκε μικρόφωνο ή το χρησιμοποιεί άλλη εφαρμογή.')}
 };
+function rangeUI(){$('thi').textContent='Φθόγγοι πάνω από το Νη΄: '+(HI>7?'Ναι':'Όχι');$('tlo').textContent='Φθόγγοι κάτω από το Νη: '+(LO<0?'Ναι':'Όχι')}
+function rangeSet(){
+  try{localStorage.setItem('isoLo',LO<0?'1':'0');localStorage.setItem('isoHi',HI>7?'1':'0')}catch(e){}
+  var moved=false;if(cur>HI){cur=HI;moved=true}if(cur<LO){cur=LO;moved=true}
+  hist=[];layout(false);if(moved)retune();ui();rangeUI();
+}
+$('thi').onclick=function(){HI=HI>7?7:KMAX;rangeSet()};
+$('tlo').onclick=function(){LO=LO<0?0:KMIN;rangeSet()};
+rangeUI();
 function themeUI(){var d=document.documentElement.getAttribute('data-theme')==='dark';$('nt').textContent='Νυχτερινή λειτουργία: '+(d?'Ναι':'Όχι');$('tc').setAttribute('content',d?'#1a0b0a':'#33332f')}
 $('nt').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';if(d)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme','dark');try{localStorage.setItem('isoTheme',d?'light':'dark')}catch(e){}themeUI()};
 themeUI();
