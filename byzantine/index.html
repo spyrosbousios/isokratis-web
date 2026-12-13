@@ -126,7 +126,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <li>Η γραμμή πάνω στη σκάλα δείχνει πού είναι η φωνή σου. Η ετικέτα γράφει τον φθόγγο, την απόκλιση σε μόρια και τα Hz. Η γραμμή γίνεται πράσινη όταν είσαι μέσα σε 1 μόριο.</li>
   <li>Αν δεν πιάνει τη φωνή σου, ανέβασε την «Ευαισθησία μικροφώνου» στο ⚙ (δεξιά) και πλησίασε το κινητό. Αν πιάνει θόρυβο ή τον ήχο του ίσου, κατέβασέ την (αριστερά).</li></ul>
   <h3>Προσοχή: πότε δεν δουλεύει σωστά το μικρόφωνο</h3>
-  <ul><li><b>Όταν παίζει νότα (το ίσον) από το ηχείο</b>, το μικρόφωνο ακούει και αυτήν και μπερδεύει τη φωνή σου. Η «Απομόνωση ίσου» βοηθά αλλά δεν είναι τέλεια, ιδίως όταν τραγουδάς τον ίδιο φθόγγο με το ίσον. Χρησιμοποίησε ακουστικά.</li>
+  <ul><li><b>Όταν παίζει νότα (το ίσον) από το ηχείο</b>, το μικρόφωνο την ακούει. Η «Απομόνωση ίσου» την αφαιρεί από την αναγνώριση, ώστε να φαίνεται μόνο η φωνή σου. Αμέσως μετά το πάτημα ή την αλλαγή νότας η αναγνώριση κάνει μια σύντομη παύση (περίπου μισό δευτερόλεπτο). Αν τραγουδάς ακριβώς τον ίδιο φθόγγο με το ίσον, η ακρίβεια πέφτει. Με ακουστικά δεν υπάρχει καμία διαρροή.</li>
   <li><b>Όταν υπάρχει θόρυβος</b> (κόσμος, μουσική, ανεμιστήρας) η αναγνώριση πηδάει ή δείχνει λάθος φθόγγο. Δοκίμασε σε ήσυχο χώρο.</li>
   <li>Οι κλίμακες και τα ίσα των ήχων είναι ενδεικτικά και μπορεί να διαφέρουν από τη δική σου παράδοση.</li></ul>
   <h3>Εγκατάσταση</h3>
@@ -160,7 +160,7 @@ function ui(){
   var f=$('fade').children;for(var j=0;j<f.length;j++)f[j].setAttribute('aria-pressed',j===fadeIdx);
   var g=$('reg').children;for(var k=0;k<g.length;k++)g[k].setAttribute('aria-pressed',k===oct);
 }
-function retune(){if(!ctx)return;var f=freq();oscs.forEach(function(o,i){o.frequency.setTargetAtTime(f*(i?1.003:1),ctx.currentTime,.05)})}
+function retune(){if(!ctx)return;var f=freq();oscs.forEach(function(o,i){o.frequency.setTargetAtTime(f*(i?1.003:1),ctx.currentTime,.05)});noteIson('retune')}
 function start(){
   if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();}
   if(ctx.resume)ctx.resume();
@@ -169,13 +169,13 @@ function start(){
   lp.connect(gain);gain.connect(ctx.destination);
   oscs=[0,1].map(function(i){var o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=freq()*(i?1.003:1);o.connect(lp);o.start();return o});
   gain.gain.setTargetAtTime(.18,ctx.currentTime,FADES[fadeIdx][1]/3);
-  playing=true;ui();
+  playing=true;noteIson('start');ui();
 }
 function stop(){
   if(!playing)return;var g=gain,os=oscs,t=FADES[fadeIdx][1];
   g.gain.setTargetAtTime(0,ctx.currentTime,t/3);
   setTimeout(function(){os.forEach(function(o){try{o.stop()}catch(e){}})},t*1000+200);
-  playing=false;ui();
+  playing=false;noteIson('stop');ui();
 }
 function layout(realign){
   computeDK();
@@ -226,53 +226,87 @@ $('gear').onclick=function(){dr(true)};$('bd').onclick=function(){dr(false)};$('
 
 /* Μικρόφωνο: αυτοσυσχέτιση σε περιορισμένο εύρος, μόνο τοπικά */
 var mctx=null,stream=null,an=null,buf=null,timer=null,hist=[],lastLvl=0,fmin=100,fmax=600;
-function pitch(b,sr){
-  var n=b.length,i,lag,r0=0,mean=0;
-  for(i=0;i<n;i++)mean+=b[i];mean/=n;
-  for(i=0;i<n;i++){b[i]-=mean;r0+=b[i]*b[i]}
-  lastLvl=Math.sqrt(r0/n);
-  if(lastLvl<.002)return -1;
-  var lo=Math.max(4,Math.floor(sr/fmax)),hi=Math.min(Math.floor(sr/fmin),n>>1),r=new Float32Array(hi+2);
-  for(lag=lo-1;lag<=hi+1;lag++){var s=0;for(i=0;i<n-lag;i++)s+=b[i]*b[i+lag];r[lag]=s}
+/* Κατάσταση ίσου, ώστε το μικρόφωνο να ξέρει τι ακριβώς ακούγεται */
+var cancelOn=true,isonF0=0,isonUntil=0,gateUntil=0,Rfloor=.12;
+function noteIson(kind){
+  var now=performance.now(),fd=FADES[fadeIdx][1];
+  if(kind==='start'){isonF0=freq();isonUntil=Infinity;gateUntil=now+450;Rfloor=.12}
+  else if(kind==='retune'){isonF0=freq();gateUntil=now+500}
+  else{isonUntil=now+fd*1000+500;gateUntil=Math.max(gateUntil,now+400)}
+}
+/* Προεπεξεργασία: ενίσχυση, βαθυπερατό 1200 Hz (4ης τάξης), υποδειγματοληψία ~12 kHz */
+var xb=null,rb=null,sr2=12000,CB=null,GM=null,YV=null,LM=null,ZV=null,XV=null,ACR=null;
+function bq(b,n,fc,Q,sr){
+  var w0=2*Math.PI*fc/sr,al=Math.sin(w0)/(2*Q),c=Math.cos(w0),a0=1+al,
+      b0=(1-c)/2/a0,b1=(1-c)/a0,b2=b0,a1=-2*c/a0,a2=(1-al)/a0,x1=0,x2=0,y1=0,y2=0,i,x,y;
+  for(i=0;i<n;i++){x=b[i];y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;b[i]=y}
+}
+function prep(sr){
+  var n=buf.length,i,D=Math.max(1,Math.round(sr/12000)),n2;
+  for(i=0;i<n;i++)buf[i]*=sens;
+  bq(buf,n,1200,.5412,sr);bq(buf,n,1200,1.3066,sr);
+  sr2=sr/D;n2=Math.floor((n-64)/D);
+  if(!xb||xb.length!==n2){xb=new Float64Array(n2);rb=new Float64Array(n2);ACR=new Float64Array(n2+2)}
+  for(i=0;i<n2;i++)xb[i]=buf[64+i*D];
+  return n2;
+}
+function rmsOf(x,n){var s=0,i;for(i=0;i<n;i++)s+=x[i]*x[i];return Math.sqrt(s/n)}
+/* Αυτοσυσχέτιση σε περιορισμένο εύρος */
+function pitchOf(x,n){
+  var i,lag,r0=0,mean=0;
+  for(i=0;i<n;i++)mean+=x[i];mean/=n;
+  var z=new Float64Array(n);for(i=0;i<n;i++){z[i]=x[i]-mean;r0+=z[i]*z[i]}
+  var lo=Math.max(4,Math.floor(sr2/fmax)),hi=Math.min(Math.floor(sr2/fmin),n>>1),r=ACR;
+  if(hi<=lo+2)return -1;
+  for(lag=lo-1;lag<=hi+1;lag++){var s=0;for(i=0;i<n-lag;i++)s+=z[i]*z[i+lag];r[lag]=s}
   var d=lo;while(d<hi&&r[d]>r[d+1])d++;
   var M=0;for(lag=d;lag<=hi;lag++)if(r[lag]>M)M=r[lag];
   if(M<.2*r0)return -1;
   for(lag=Math.max(d,lo+1);lag<=hi;lag++){
     if(r[lag]>=.9*M&&r[lag]>=r[lag-1]&&r[lag]>=r[lag+1]){
       var q=r[lag-1]-2*r[lag]+r[lag+1],sh=q?.5*(r[lag-1]-r[lag+1])/q:0;
-      return sr/(lag+sh);
+      return sr2/(lag+sh);
     }
   }
   return -1;
 }
-var cancelOn=true,leakBase=0,lastF0=0,quiet=0,wasPl=false,CS=null,SN=null;
-function removeIson(b,sr,f0){
-  var n=b.length,amp1=0,i;
-  if(!CS||CS.length!==n){CS=new Float32Array(n);SN=new Float32Array(n)}
-  for(var k=1;k<=10;k++){
-    var w=2*Math.PI*f0*k/sr;if(w>2.8)break;
-    var Scc=0,Sss=0,Scs=0,Sbc=0,Sbs=0;
-    for(i=0;i<n;i++){var c=Math.cos(w*i),s=Math.sin(w*i),x=b[i];CS[i]=c;SN[i]=s;Scc+=c*c;Sss+=s*s;Scs+=c*s;Sbc+=x*c;Sbs+=x*s}
-    var det=Scc*Sss-Scs*Scs;if(det<1e-6)continue;
-    var a=(Sbc*Sss-Sbs*Scs)/det,d=(Sbs*Scc-Sbc*Scs)/det;
-    for(i=0;i<n;i++)b[i]-=a*CS[i]+d*SN[i];
-    if(k===1)amp1=Math.sqrt(a*a+d*d);
+/* Αφαίρεση του ίσου: ταυτόχρονη προσαρμογή αρμονικών (k·f0) με πλάτος και φάση που αλλάζουν γραμμικά μέσα στο παράθυρο.
+   Καλύπτει και τους δύο ελαφρά ασύντονους ταλαντωτές του ίσου. Η υπόλοιπη (residual) τιμή μένει στο rb. */
+function fitIson(f0){
+  var n=xb.length,K=Math.min(14,Math.floor(1800/f0)),M=K*4,i,j,k,o,w,t,u,a,q,sum,idx=0;
+  if(K<1)return -1;
+  if(!CB||CB.length<56*n){CB=new Float64Array(56*n)}
+  if(!GM){GM=new Float64Array(56*56);LM=new Float64Array(56*56);YV=new Float64Array(56);ZV=new Float64Array(56);XV=new Float64Array(56)}
+  for(k=1;k<=K;k++){w=2*Math.PI*f0*1.0015*k/sr2;
+    for(o=0;o<2;o++){a=idx*n;q=(idx+1)*n;
+      for(i=0;i<n;i++){t=o?(i-n/2)/(n/2):1;CB[a+i]=t*Math.cos(w*i);CB[q+i]=t*Math.sin(w*i)}
+      idx+=2}}
+  for(i=0;i<M;i++){
+    for(j=0;j<=i;j++){sum=0;a=i*n;q=j*n;for(u=0;u<n;u++)sum+=CB[a+u]*CB[q+u];GM[i*M+j]=GM[j*M+i]=sum}
+    sum=0;a=i*n;for(u=0;u<n;u++)sum+=CB[a+u]*xb[u];YV[i]=sum;
   }
-  return amp1;
+  var tr=0;for(i=0;i<M;i++)tr+=GM[i*M+i];var lam=1e-9*tr/M;
+  for(i=0;i<M;i++){for(j=0;j<=i;j++){sum=GM[i*M+j]+(i===j?lam:0);for(u=0;u<j;u++)sum-=LM[i*M+u]*LM[j*M+u];
+    if(i===j)LM[i*M+i]=Math.sqrt(Math.max(sum,1e-30));else LM[i*M+j]=sum/LM[j*M+j]}}
+  for(i=0;i<M;i++){sum=YV[i];for(u=0;u<i;u++)sum-=LM[i*M+u]*ZV[u];ZV[i]=sum/LM[i*M+i]}
+  for(i=M-1;i>=0;i--){sum=ZV[i];for(u=i+1;u<M;u++)sum-=LM[u*M+i]*XV[u];XV[i]=sum/LM[i*M+i]}
+  for(u=0;u<n;u++)rb[u]=xb[u];
+  for(i=0;i<M;i++){a=i*n;var xi=XV[i];for(u=0;u<n;u++)rb[u]-=xi*CB[a+u]}
+  return Math.sqrt(XV[0]*XV[0]+XV[1]*XV[1]);
 }
 function detect(){
   var sr=mctx.sampleRate,now=performance.now(),t=tonic();
-  fmin=t*Math.pow(2,(dk(LO)-8)/72);fmax=t*Math.pow(2,(dk(HI)+8)/72);
-  if(!(cancelOn&&playing)){wasPl=false;leakBase=0;return pitch(buf,sr)}
-  var f0=freq();
-  if(!wasPl){wasPl=true;leakBase=0;quiet=now+FADES[fadeIdx][1]*3000+500}
-  if(f0!==lastF0){lastF0=f0;leakBase=0;quiet=now+900}
-  var orig=new Float32Array(buf);
-  var amp1=removeIson(buf,sr,f0),settle=now<quiet;
-  if(settle||leakBase===0||amp1<leakBase)leakBase=amp1;else leakBase*=1.0008;
-  var f=pitch(buf,sr);
-  if(f<0&&!settle&&amp1>1.7*leakBase&&amp1>.004)f=pitch(orig,sr);
-  return f;
+  fmin=Math.max(60,t*Math.pow(2,(dk(LO)-8)/72));fmax=Math.min(1000,t*Math.pow(2,(dk(HI)+8)/72));
+  var n=prep(sr),r0=rmsOf(xb,n);lastLvl=r0;
+  if(!(cancelOn&&now<isonUntil)){Rfloor=.12;return r0<.002?-1:pitchOf(xb,n)}
+  if(now<gateUntil)return -1;                       /* μετάβαση ίσου (έναρξη, αλλαγή νότας, σβήσιμο): σύντομη παύση */
+  var A1=fitIson(isonF0);
+  if(A1<0)return r0<.002?-1:pitchOf(xb,n);
+  var rr=rmsOf(rb,n),R=r0>0?rr/r0:1;
+  if(R<Rfloor)Rfloor=R;else Rfloor=Math.min(.12,Rfloor*1.003);
+  var gate=Math.max(.06,Math.min(.25,2.2*Rfloor));
+  if(R>=gate)return rr<.002?-1:pitchOf(rb,n);      /* υπάρχει φωνή πέρα από το ίσον */
+  return -1;
 }
 var SMIN=.1,SMAX=12,sens=1;
 try{var sv=parseFloat(localStorage.getItem('isoSens'));if(sv>0)sens=Math.max(SMIN,Math.min(SMAX,sv))}catch(e){}
@@ -292,7 +326,7 @@ function show(f){
   $('vl').textContent=kname(k)+' '+(dev>0?'+':'')+dev.toFixed(1)+' · '+s.toFixed(0)+' Hz';
   autoScroll(mc);
 }
-function tick(){an.getFloatTimeDomainData(buf);for(var z=0;z<buf.length;z++)buf[z]*=sens;var f=detect();$('lv').textContent='Επίπεδο μικροφώνου: '+Math.min(100,Math.round(lastLvl*1500))+'%';if(f<0)hist=[];show(f)}
+function tick(){an.getFloatTimeDomainData(buf);var f=detect();$('lv').textContent='Επίπεδο μικροφώνου: '+Math.min(100,Math.round(lastLvl*1500))+'%';if(f<0)hist=[];show(f)}
 $('mic').onclick=async function(){
   if(stream){clearInterval(timer);stream.getTracks().forEach(function(t){t.stop()});stream=null;
     try{mctx.close()}catch(e){}mctx=null;hist=[];show(-1);$('mn').textContent='';$('lv').textContent='';$('mic').classList.remove('on');$('mic').setAttribute('aria-pressed',false);try{localStorage.removeItem('isoMic')}catch(e){}return}
