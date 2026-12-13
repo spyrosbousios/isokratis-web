@@ -146,7 +146,7 @@ var sc='dia',DK=[],modeIdx=0,U=5.5,holdUntil=0,lastAS=0;
 function dk(k){return DK[k-KMIN]}
 function computeDK(){var s=SC[sc],k;DK=[];DK[-KMIN]=0;for(k=1;k<=KMAX;k++)DK[k-KMIN]=DK[k-1-KMIN]+s[(k-1)%7];for(k=-1;k>=KMIN;k--)DK[k-KMIN]=DK[k+1-KMIN]-s[((k%7)+7)%7]}
 computeDK();
-var BASE=130.81,oct=0,cur=1,tm=0,fadeIdx=1,FADES=[['Γρήγορο',.15],['Μεσαίο',.6],['Αργό',1.5]];
+var BASE=116.54,oct=0,cur=1,tm=0,fadeIdx=1,FADES=[['Γρήγορο',.15],['Μεσαίο',.6],['Αργό',1.5]];
 var ctx=null,gain=null,oscs=[],playing=false,$=function(i){return document.getElementById(i)};
 function tonic(){return BASE*Math.pow(2,oct)*Math.pow(2,tm/72)}
 function freq(){return tonic()*Math.pow(2,dk(cur)/72)}
