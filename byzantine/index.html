@@ -94,7 +94,6 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 <section class="dr" id="dr" aria-label="Ρυθμίσεις">
   <h2>Ήχοι</h2><div class="chips" id="pre"></div>
   <p class="note" id="mi"></p>
-  <h2>Φωνή</h2><div class="seg" id="reg" role="group" aria-label="Εύρος φωνής"></div>
   <h2>Fade</h2><div class="seg" id="fade" role="group" aria-label="Fade"></div>
   <h2>Ευαισθησία μικροφώνου <span id="sv" style="font-family:Manrope,system-ui,sans-serif;font-size:13px;color:var(--mute)"></span></h2>
   <input type="range" id="sens" min="0" max="100" step="1" value="48" aria-label="Ευαισθησία μικροφώνου: αριστερά πιο χαμηλή, δεξιά πιο υψηλή">
@@ -120,7 +119,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
   <li>Το «Μηδέν» γυρίζει στον αρχικό τόνο.</li></ul>
   <h3>Ήχοι</h3>
   <ul><li>Πάτα ⚙ και διάλεξε ήχο από τη λίστα «Ήχοι». Η σκάλα παίρνει τα διαστήματα του ήχου και επιλέγεται το ίσον του.</li>
-  <li>Στο ⚙ ρυθμίζεις και το fade (πόσο αργά μπαίνει και βγαίνει το ίσον) και αν η φωνή είναι «χαμηλή» ή «ψηλή».</li></ul>
+  <li>Στο ⚙ ρυθμίζεις και το fade (πόσο αργά μπαίνει και βγαίνει το ίσον).</li></ul>
   <h3>Μικρόφωνο</h3>
   <ul><li>Πάτα «Μικρόφωνο», επίτρεψε την πρόσβαση και τραγούδα ένα σταθερό «ααα».</li>
   <li>Η γραμμή πάνω στη σκάλα δείχνει πού είναι η φωνή σου. Η ετικέτα γράφει τον φθόγγο, την απόκλιση σε μόρια και τα Hz. Η γραμμή γίνεται πράσινη όταν είσαι μέσα σε 1 μόριο.</li>
@@ -158,7 +157,6 @@ function ui(){
   var c=$('pre').children;for(var q=0;q<c.length;q++)c[q].setAttribute('aria-pressed',q===modeIdx);
   var r=$('lad').querySelectorAll('.deg');for(var i=0;i<r.length;i++)r[i].setAttribute('aria-pressed',playing&&+r[i].dataset.k===cur);
   var f=$('fade').children;for(var j=0;j<f.length;j++)f[j].setAttribute('aria-pressed',j===fadeIdx);
-  var g=$('reg').children;for(var k=0;k<g.length;k++)g[k].setAttribute('aria-pressed',k===oct);
 }
 function retune(){if(!ctx)return;var f=freq();oscs.forEach(function(o,i){o.frequency.setTargetAtTime(f*(i?1.003:1),ctx.currentTime,.05)});noteIson('retune')}
 function start(){
@@ -209,7 +207,6 @@ function autoScroll(mc){return;
   if(y<top+mg||y>top+vis-mg){lastAS=now;box.scrollTo({top:Math.max(0,y-vis/2),behavior:'smooth'})}
 }
 FADES.forEach(function(f,i){var b=document.createElement('button');b.textContent=f[0];b.onclick=function(){fadeIdx=i;ui()};$('fade').appendChild(b)});
-['Χαμηλή','Ψηλή'].forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){oct=i;retune();ui()};$('reg').appendChild(b)});
 MODES.forEach(function(m,i){var b=document.createElement('button');b.textContent=m[0];b.onclick=function(){setMode(i)};$('pre').appendChild(b)});
 function rep(btn,d){var t=null,iv=null;
   function step(){tm=Math.max(-72,Math.min(72,tm+d));retune();ui()}
